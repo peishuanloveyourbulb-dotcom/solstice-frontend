@@ -350,6 +350,10 @@ body{padding-top:0}
 .mem-pin-toggle:active{transform:scale(.92)}/* 2026/08/17 按下微縮不放大：取消釘選不再先開花後收 */
 @keyframes pinBounce{0%{transform:scale(1.4)}100%{transform:scale(1)}}
 .mem-text{font-size:13px;line-height:1.75;color:var(--mc-ink);word-wrap:break-word;overflow-wrap:break-word;white-space:pre-wrap}
+/* 2026/08/19 心聲卡的性格：左側蜂蜜引言線＋斜體內文＋蜂蜜徽章——內心話跟記憶一眼分開 */
+.mem-type-hb-card{border-left:2.5px solid rgba(224,177,74,.6)}
+.mem-type-hb-card .mem-text{font-style:italic;font-family:'Cormorant Garamond','LXGW WenKai TC','Noto Serif TC',serif}
+.mem-type-hb{color:var(--sr-honey-deep)}
 .mem-edit-area{width:100%;min-height:60px;background:rgba(255,253,246,.5);border:1px solid var(--mc-line);border-radius:12px;color:var(--mc-ink);font-size:13px;padding:9px 10px;resize:vertical;margin-top:6px;outline:none}
 .mem-edit-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
 .mem-save-btn,.mem-cancel-btn{padding:5px 14px;border-radius:10px;font-size:12px;cursor:pointer;border:1px solid var(--mc-line);background:transparent;color:var(--mc-icon)}
@@ -429,6 +433,10 @@ body{padding-top:0}
 .export-room:last-child{margin-bottom:0}
 .export-room-name{flex:1;font-size:13.5px}
 .export-room-btns{display:flex;gap:8px}
+/* 2026/08/19 匯出門牌：客廳同款小圖示＋底部格式小提示 */
+.export-room-ic{display:inline-flex;flex:0 0 19px;width:19px;height:19px}
+.export-room-ic svg{width:100%;height:100%}
+.export-hint{text-align:center;font-size:11px;margin-top:4px;letter-spacing:.1em}
 .export-btn{padding:5px 14px;border-radius:10px;font-size:11px;cursor:pointer}
 .prov-card{background:rgba(255,253,246,.58);border:.5px solid rgba(255,255,255,.6);border-radius:20px;padding:14px 16px;margin-bottom:10px;transition:opacity .3s;box-shadow:0 1px 2px rgba(24,30,16,.05),0 12px 34px rgba(24,30,16,.12),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
 .prov-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -518,6 +526,7 @@ body{padding-top:0}
 
 .export-room{border:.5px solid rgba(255,255,255,.55);background:rgba(255,253,246,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .export-room-name{color:var(--sr-fern)}
+.export-hint{color:var(--sr-leaf);opacity:.82} /* 2026/08/19 */
 .export-btn{border:.5px solid rgba(185,144,47,.38);background:rgba(232,184,75,.13);color:var(--sr-honey-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 /* — 歡迎頁皮膚（SUNROOM · 封面） — */
 #welcome{background:#252B1D var(--welcome-photo) center 30%/cover no-repeat}
@@ -1238,9 +1247,11 @@ function solNoticeAsk(msg,theme){
 
 // === 匯出／靈魂／家門密語／天數／房名自適應（v6.19 邏輯搬回，皮穿溫室 v4.7）===
 // === 匯出功能 ===
+// 2026/08/19 心聲門牌掛回來＋三間房配上客廳同款小圖示（老婆點餐 2、3 號）
 var EXPORT_ROOMS = [
-  ['chat', 'Our Story'],
-  ['memories', 'Love Archive']
+  ['chat', 'Our Story', '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 20l1-4.4A8.5 8.5 0 1 1 21 11.5z"/><circle cx="8.4" cy="11.5" r=".7" fill="#6B7F49" stroke="none"/><circle cx="12.4" cy="11.5" r=".7" fill="#6B7F49" stroke="none"/><circle cx="16.4" cy="11.5" r=".7" fill="#6B7F49" stroke="none"/></svg>'],
+  ['memories', 'Love Archive', '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="#E8B84B" fill-opacity=".30" stroke="#B9902F"/><path d="M12 6V3.4M12 20.6V18M18 12h2.6M3.4 12H6M16.3 7.7l1.8-1.8M5.9 18.1l1.8-1.8M16.3 16.3l1.8 1.8M5.9 5.9l1.8 1.8"/></svg>'],
+  ['heartbeat', 'Heartbeat', '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6.2 16.6 3 12.9 3 9.4A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 21 9.4c0 3.5-3.2 7.2-9 11.1z" fill="#E8B84B" fill-opacity=".30"/></svg>']
 ];
 function exportUrl(path, params) {
   var q = Object.keys(params).map(function(k){ return k + '=' + encodeURIComponent(params[k]); }).join('&');
@@ -1251,14 +1262,17 @@ function renderExportRooms() {
   var box = document.getElementById('exportRooms');
   if (!box) return;
   box.innerHTML = EXPORT_ROOMS.map(function(r) {
-    var key=r[0],title=r[1];
+    var key=r[0],title=r[1],icon=r[2]||'';
     return '<div class="export-room">'
+      +(icon?'<span class="export-room-ic" aria-hidden="true">'+icon+'</span>':'')
       +'<div class="export-room-name">'+title+'</div>'
       +'<div class="export-room-btns">'
-      +'<button class="export-btn" onclick="doRoomExport(\''+key+'\',\'txt\')">TXT</button>'
+      // 2026/08/19 蟲修：後端只認 format=text，之前送 txt 會被當 JSON 回來——TXT 按鈕從今天起名副其實
+      +'<button class="export-btn" onclick="doRoomExport(\''+key+'\',\'text\')">TXT</button>'
       +'<button class="export-btn" onclick="doRoomExport(\''+key+'\',\'json\')">JSON</button>'
       +'</div></div>';
-  }).join('');
+  }).join('')
+  +'<div class="export-hint">TXT 給眼睛看・JSON 給搬家用</div>';
 }
 var soulLoaded=false,soulBusy=false;
 function soulCount(){var ta=document.getElementById('soulTa');var c=document.getElementById('soulCnt');if(ta&&c)c.textContent=(ta.value?ta.value.length:0)+' 字';}
