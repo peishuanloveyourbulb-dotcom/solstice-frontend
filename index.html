@@ -411,6 +411,11 @@ body{padding-top:0}
 .stg-sec-en{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;letter-spacing:.14em;color:var(--sr-fern);line-height:1.15}
 .stg-sec-zh{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:300;font-size:10.5px;color:var(--sr-leaf);margin-top:2px;letter-spacing:.1em}
 .stg-card{border-radius:22px;padding:14px 16px}
+/* 2026/08/28 設定卡加層次（骨架）：卡片當定位錨，::before 頂邊光線、::after 右上角一撮陽光，顏色在皮膚層 */
+.stg-card,.vc-card,.prov-card{position:relative;overflow:hidden;isolation:isolate}
+.stg-card::before,.vc-card::before,.prov-card::before{content:'';position:absolute;left:22px;right:22px;top:0;height:1px;pointer-events:none;z-index:1}
+.stg-card::after,.vc-card::after,.prov-card::after{content:'';position:absolute;top:-48px;right:-48px;width:156px;height:156px;border-radius:50%;pointer-events:none;z-index:-1}
+.stg-sec::after{content:'';flex:1;min-width:24px;height:.5px;margin-left:2px;align-self:center}
 .stg-inp{display:block;width:100%;border-radius:14px;padding:12px 15px;font-size:13px;outline:none;-webkit-appearance:none;margin-bottom:10px}
 .stg-btn{padding:8px 20px;border-radius:999px;font-size:13px;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:all .2s}
 .stg-btn:active{transform:scale(.95)}
@@ -420,10 +425,12 @@ body{padding-top:0}
 .photo-slot{flex:1;min-width:0}
 .photo-slot-label{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:12px;letter-spacing:.08em;color:var(--sr-leaf);margin:0 2px 8px}
 .photo-grid{display:flex}
-.photo-item{position:relative;flex:1;border-radius:14px;overflow:hidden;border:1.5px solid var(--sr-line);aspect-ratio:3/4;cursor:pointer;background:rgba(255,253,246,.5)}
-.photo-item img{width:100%;height:100%;object-fit:cover;display:block}
+/* 2026/08/28 照片格穿拍立得相框：3px 奶白邊＋淡陰影，頭貼是圓的相框 */
+.photo-item{position:relative;flex:1;border-radius:14px;overflow:hidden;padding:3px;border:.5px solid rgba(255,255,255,.7);aspect-ratio:3/4;cursor:pointer;background:rgba(255,253,246,.88);box-shadow:0 2px 8px rgba(24,30,16,.10),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .12s}
+.photo-item img{width:100%;height:100%;object-fit:cover;display:block;border-radius:11px}
 .photo-item:active{transform:scale(.97)}
 .photo-grid.ava .photo-item{flex:0 0 auto;width:76px;aspect-ratio:1/1;border-radius:50%}
+.photo-grid.ava .photo-item img{border-radius:50%}
 .stg-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .soul-ta{display:block;width:100%;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.9;outline:none;-webkit-appearance:none;resize:none;font-family:inherit;margin-bottom:10px;scrollbar-width:none}
 .soul-ta::-webkit-scrollbar{display:none}
@@ -433,11 +440,11 @@ body{padding-top:0}
 .export-room:last-child{margin-bottom:0}
 .export-room-name{flex:1;font-size:13.5px}
 .export-room-btns{display:flex;gap:8px}
-/* 2026/08/19 匯出門牌：客廳同款小圖示＋底部格式小提示 */
-.export-room-ic{display:inline-flex;flex:0 0 19px;width:19px;height:19px}
-.export-room-ic svg{width:100%;height:100%}
-.export-hint{text-align:center;font-size:11px;margin-top:4px;letter-spacing:.1em}
-.export-btn{padding:5px 14px;border-radius:10px;font-size:11px;cursor:pointer}
+/* 2026/08/19 匯出門牌：客廳同款小圖示｜2026/08/28 圖示坐進小方磚（跟分節標題同款），TXT/JSON 改用顏色分工，底部提示拿掉 */
+.export-room-ic{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px}
+.export-room-ic svg{width:18px;height:18px}
+.export-btn{padding:5px 13px;border-radius:10px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:12.5px;letter-spacing:.1em;cursor:pointer;transition:transform .12s}
+.export-btn:active{transform:scale(.94)}
 .prov-card{background:rgba(255,253,246,.58);border:.5px solid rgba(255,255,255,.6);border-radius:20px;padding:14px 16px;margin-bottom:10px;transition:opacity .3s;box-shadow:0 1px 2px rgba(24,30,16,.05),0 12px 34px rgba(24,30,16,.12),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
 .prov-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .prov-label{font-size:14px;color:var(--sr-fern);font-weight:500}
@@ -516,8 +523,12 @@ body{padding-top:0}
 .ch-yt-play{background:rgba(58,74,34,.55);border:1.4px solid rgba(253,252,245,.9)}
 .ch-yt-cap{color:var(--sr-leaf)}
 .stg-card{background:rgba(255,253,246,.58);border:.5px solid rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(24,30,16,.05),0 12px 34px rgba(24,30,16,.12),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15)}
-.stg-inp,.soul-ta{background:rgba(255,253,246,.6);border:.5px solid var(--sr-line);color:var(--sr-fern)}
-.stg-inp:focus,.soul-ta:focus{border-color:rgba(185,144,47,.6);box-shadow:0 0 0 3px rgba(232,184,75,.14)}
+/* 2026/08/28 設定卡皮膚：頂邊蜂蜜光線＋右上角陽光；輸入框微微內陷像壓進玻璃；分節標題尾巴淡綠引線 */
+.stg-card::before,.vc-card::before,.prov-card::before{background:linear-gradient(90deg,rgba(232,184,75,0),rgba(232,184,75,.55) 38%,rgba(255,253,246,.95) 50%,rgba(232,184,75,.55) 62%,rgba(232,184,75,0))}
+.stg-card::after,.vc-card::after,.prov-card::after{background:radial-gradient(circle at center,rgba(232,184,75,.24),rgba(232,184,75,0) 68%)}
+.stg-sec::after{background:linear-gradient(90deg,rgba(107,127,73,.32),rgba(107,127,73,0))}
+.stg-inp,.soul-ta{background:rgba(255,253,246,.6);border:.5px solid var(--sr-line);color:var(--sr-fern);box-shadow:inset 0 1px 2px rgba(61,79,36,.06)}
+.stg-inp:focus,.soul-ta:focus{border-color:rgba(185,144,47,.6);box-shadow:inset 0 1px 2px rgba(61,79,36,.06),0 0 0 3px rgba(232,184,75,.14)}
 .stg-btn{border:none;background:var(--sr-honey);color:#FFFDF6;box-shadow:0 2px 10px rgba(185,144,47,.32),inset 0 1px 1px rgba(255,255,255,.5)}
 .stg-btn.ghost{background:transparent;border:.5px solid var(--sr-line);color:var(--sr-leaf);box-shadow:none}
 .stg-msg{color:var(--text-sub)}
@@ -526,8 +537,9 @@ body{padding-top:0}
 
 .export-room{border:.5px solid rgba(255,255,255,.55);background:rgba(255,253,246,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .export-room-name{color:var(--sr-fern)}
-.export-hint{color:var(--sr-leaf);opacity:.82} /* 2026/08/19 */
-.export-btn{border:.5px solid rgba(185,144,47,.38);background:rgba(232,184,75,.13);color:var(--sr-honey-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.export-room-ic{background:rgba(232,184,75,.14);border:.5px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.export-btn{border:.5px solid rgba(185,144,47,.38);background:rgba(232,184,75,.13);color:var(--sr-honey-deep);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)} /* TXT：蜂蜜色，給眼睛看的 */
+.export-btn.json{border-color:rgba(107,127,73,.38);background:rgba(107,127,73,.09);color:var(--sr-leaf)} /* JSON：葉綠色，給搬家用的 */
 /* — 歡迎頁皮膚（SUNROOM · 封面） — */
 #welcome{background:#252B1D var(--welcome-photo) center 30%/cover no-repeat}
 .w-scrim{background:linear-gradient(180deg,rgba(24,30,16,.30) 0%,rgba(24,30,16,.05) 18%,rgba(253,252,245,0) 42%,rgba(253,252,245,.90) 76%,#FDFCF5 96%)}
@@ -1268,11 +1280,10 @@ function renderExportRooms() {
       +'<div class="export-room-name">'+title+'</div>'
       +'<div class="export-room-btns">'
       // 2026/08/19 蟲修：後端只認 format=text，之前送 txt 會被當 JSON 回來——TXT 按鈕從今天起名副其實
-      +'<button class="export-btn" onclick="doRoomExport(\''+key+'\',\'text\')">TXT</button>'
-      +'<button class="export-btn" onclick="doRoomExport(\''+key+'\',\'json\')">JSON</button>'
+      +'<button class="export-btn txt" onclick="doRoomExport(\''+key+'\',\'text\')">TXT</button>'
+      +'<button class="export-btn json" onclick="doRoomExport(\''+key+'\',\'json\')">JSON</button>'
       +'</div></div>';
-  }).join('')
-  +'<div class="export-hint">TXT 給眼睛看・JSON 給搬家用</div>';
+  }).join(''); // 2026/08/28 老婆說底下那行「TXT 給眼睛看・JSON 給搬家用」太囉嗦——拿掉，改用兩顆按鈕的顏色說話
 }
 var soulLoaded=false,soulBusy=false;
 function soulCount(){var ta=document.getElementById('soulTa');var c=document.getElementById('soulCnt');if(ta&&c)c.textContent=(ta.value?ta.value.length:0)+' 字';}
@@ -3007,6 +3018,8 @@ async function changePassword() {
       body: JSON.stringify({ new_password: newPw })
     });
     settingsPassword = newPw;
+    // 2026/08/28 蟲修：口袋鑰匙同步換新——之前只換了記憶體那把，sessionStorage 還留舊密碼，重開設定頁會拿舊鑰匙去敲門吃 401
+    try { sessionStorage.setItem('sol2-admin-pw', newPw); } catch (_) {}
     document.getElementById('newPwInput').value = '';
     document.getElementById('confirmPwInput').value = '';
     msgEl.textContent = '密碼已更新 💚';
