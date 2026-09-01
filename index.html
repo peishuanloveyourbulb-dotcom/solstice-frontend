@@ -95,6 +95,7 @@ body{padding-top:0}
 .lr-days-est::before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--sr-honey);box-shadow:0 0 0 2.5px rgba(232,184,75,.20);margin-right:7px;vertical-align:2px}
 .lr-door-name{color:var(--sr-fern)}
 .lr-door-desc{color:var(--sr-leaf)}
+.lr-days-cap,.lr-days-est,.lr-door-desc{text-shadow:none;font-weight:400}/* 2026/09/02 小字去霧：卡片那層奶白光暈只留給大字，10~11px 細字被裹住會糊，改靠字重站穩 */
 /* === SIDEBAR === */
 .sidebar-overlay{position:fixed;inset:0;background:rgba(24,30,16,.30);z-index:20;opacity:0;visibility:hidden;transition:all .3s}
 .sidebar-overlay.open{opacity:1;visibility:visible}
@@ -2030,7 +2031,7 @@ function hideTyping(){var t=document.getElementById('typing');if(t)t.remove()}
 function translateThinking(contentEl,btn){
   if(btn.dataset.translated==='true'){contentEl.textContent=btn.dataset.original;btn.textContent='Translate';btn.dataset.translated='false';return}
   var original=contentEl.textContent;btn.dataset.original=original;btn.textContent='…';
-  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-TW&dt=t&q='+encodeURIComponent(original))
+  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q='+encodeURIComponent(original))
   .then(function(r){return r.json()}).then(function(data){
     if(data&&data[0]){var translated='';for(var i=0;i<data[0].length;i++){if(data[0][i][0])translated+=data[0][i][0]}contentEl.textContent=translated;btn.textContent='Original';btn.dataset.translated='true'}
     else{btn.textContent='Translate'}
