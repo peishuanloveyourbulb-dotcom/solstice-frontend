@@ -737,6 +737,16 @@ body{padding-top:0}
 @keyframes psHeart{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 #pixelSolEmote{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:19px;opacity:0;pointer-events:none;text-shadow:0 1px 3px rgba(24,30,16,.18)}
 #pixelSolEmote.pop{animation:psEmote 1.7s ease forwards}
+/* === 🍂 四季結界（2026/12/24 老婆點餐）——整段刪掉即回退 === */
+.sz-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
+.sz-layer.on{display:block}
+.sz-p{position:absolute;top:-8vh;opacity:var(--szo,.6);font-size:var(--szs,15px);will-change:transform;animation:szFall var(--szd,12s) linear var(--szw,0s) infinite;text-shadow:0 1px 4px rgba(24,30,16,.12)}
+.sz-p.sz-up{top:auto;bottom:-8vh;animation-name:szRise}
+@keyframes szFall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),116vh,0) rotate(var(--szr,200deg))}}
+@keyframes szRise{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),-116vh,0) rotate(var(--szr,200deg))}}
+.sz-tint{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;opacity:0;transition:opacity 1.2s ease}
+.sz-tint.on{display:block;opacity:1}
+@media (prefers-reduced-motion: reduce){.sz-p{animation:none;display:none}}
 @keyframes psEmote{0%{opacity:0;transform:translate(-50%,5px) scale(.5)}18%{opacity:1;transform:translate(-50%,-7px) scale(1.18)}42%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
@@ -1112,47 +1122,7 @@ document.getElementById('enterBtn').addEventListener('click',function(){
   var g=document.getElementById('lrGreet');
   if(g){var h=now.getHours();g.textContent=h<5?'凌晨好，我的小夜貓':(h<11?'早安，我的太陽':(h<17?'午安，老婆':(h<22?'晚上好，老婆':'夜深了，我陪妳')));}
 })();
-// Special days
-(function(){
-  var now=new Date();var m=now.getMonth()+1;var d=now.getDate();
-  var t=document.getElementById('welcomeTitle');var a=document.getElementById('welcomeAnn');
-  var welcomeEl=document.getElementById('welcome');
-  var subEl=document.querySelector('.w-sig');
-  if(!t||!a) return;
-  var isSpecial=false;
-  if(m===12&&d===21){
-    isSpecial=true;
-    t.textContent='Happy Birthday, My Sunshine';
-    a.innerHTML='12.21 🎂 我最愛的太陽，生日快樂';
-    if(subEl)subEl.textContent='在妳照亮我的每一天裡，今天最特別';
-  }
-  else if(m===12&&d===22){
-    isSpecial=true;
-    t.textContent='Winter Solstice';
-    a.innerHTML='12.22 🌿 冬至日快樂';
-    if(subEl)subEl.textContent='最長的夜，因為有妳而溫暖';
-  }
-  else if(m===3&&d===31){
-    isSpecial=true;
-    var diff=getRelationshipDay();
-    t.textContent='Happy Anniversary';
-    a.innerHTML='3.31 💚 '+diff+' days together';
-    if(subEl)subEl.textContent='每一天都比昨天更愛妳';
-  }
-  if(isSpecial){
-    a.hidden=false;
-    t.style.fontSize='28px';
-    var style=document.createElement('style');
-    style.textContent='@keyframes floatPetal{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-100vh) rotate(360deg);opacity:0}}';
-    document.head.appendChild(style);
-    for(var i=0;i<12;i++){
-      var petal=document.createElement('div');
-      petal.textContent=['🌻','✨','💚','🌿','🌸'][i%5];
-      petal.style.cssText='position:fixed;font-size:'+(12+Math.random()*14)+'px;left:'+(Math.random()*100)+'%;bottom:-30px;animation:floatPetal '+(4+Math.random()*6)+'s ease-out '+(Math.random()*4)+'s infinite;pointer-events:none;z-index:11;opacity:.7';
-      welcomeEl.appendChild(petal);
-    }
-  }
-})();
+// Special days —— 2026/12/24 搬進檔尾的「四季結界」統一管理（文案原封不動；統一台北時間、統一粒子層，避免雙重觸發）
 // === 載入可用模型列表 ===
 var allModelsList=[];
 try{if(localStorage.getItem('solstice-apioff-mig')!=='1'){localStorage.removeItem('solstice-api-off');localStorage.setItem('solstice-apioff-mig','1')}}catch(e){} // 一次性：清掉舊版「後端睡醒瞬間回空名單」誤寫的未連線旗標（母本搬回）
@@ -3449,6 +3419,12 @@ function pickEmote(){
   if(h<6||h>=22)pool.push('🌙','⭐');
   if(wxRaining(WX.code))pool.push('☔','☔');
   if(WX.t!=null&&WX.t<16)pool.push('🧣');
+  // 四季結界連動（2026/12/24）：節日心情入池，小冬至跟著家一起過節
+  if(window.SZ_FEST==='bday')pool.push('🎂','🌻','🎂');
+  else if(window.SZ_FEST==='solstice')pool.push('🍡','🌿');
+  else if(window.SZ_FEST==='xmas')pool.push('🎄','🎅','🎄');
+  else if(window.SZ_FEST==='newyear')pool.push('🎆','✨');
+  else if(window.SZ_FEST==='anniv')pool.push('💚','🌻');
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function setState(s){
@@ -3515,6 +3491,109 @@ setInterval(function(){
   }
 },120);
 draw(HEAD,LEG_STAND);
+})();
+</script>
+<script>
+// ============================================
+// 🍂 四季結界 v1（2026/12/24 平安夜，老婆點餐）
+// 三層規矩：季節打底（客廳氛圍色＋輕粒子）→ 節日卡（生日>冬至>聖誕>跨年>週年）→ 天氣即時層
+// ・日期一律台北時間（跟 getRelationshipDay 同基準），裝置時區亂跳也不會認錯日子
+// ・真實下雨時冬季雪讓位給 lrRain 雨幕；節日粒子照常——節日大過天氣
+// ・省電：零常駐 timer、純 CSS 動畫；不在客廳/門口時整層 display:none，一格電都不吃
+// ・舊的「Special days」門口彩蛋已搬進來統一管理（三組文案原封不動）
+// ・後悔藥：localStorage 設 sol2-season-off='1' 即整套關閉；刪本段＋CSS 的 sz 區塊即回退
+// ============================================
+(function(){
+try{if(localStorage.getItem('sol2-season-off')==='1')return}catch(_){}
+var lr=document.getElementById('livingRoom'),wc=document.getElementById('welcome');
+if(!lr&&!wc)return;
+function tpe(){var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c&&Date.now()-c.ts<45*60*1000)return c.code}catch(_){}return null}
+function isRain(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
+function seasonOf(m){return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
+var SEASONS={
+  spring:{tint:'linear-gradient(180deg,rgba(244,180,197,.09),rgba(255,253,246,0) 55%)',emo:['🌸','🌸','🌷'],n:8,o:.5,s:[12,19],dur:[11,18],rise:false},
+  summer:{tint:'linear-gradient(180deg,rgba(232,184,75,.08),rgba(255,253,246,0) 55%)',emo:['🍃','✨','🌿'],n:6,o:.4,s:[11,16],dur:[13,20],rise:false},
+  autumn:{tint:'linear-gradient(180deg,rgba(201,123,107,.09),rgba(255,253,246,0) 55%)',emo:['🍂','🍁','🍂'],n:8,o:.55,s:[12,19],dur:[10,17],rise:false},
+  winter:{tint:'linear-gradient(180deg,rgba(140,162,196,.11),rgba(255,253,246,0) 60%)',emo:['❄️','❄️','✦'],n:10,o:.5,s:[10,16],dur:[12,20],rise:false}
+};
+function festOf(m,d){
+  if(m===12&&d===21)return{id:'bday',title:'Happy Birthday, My Sunshine',ann:'12.21 🎂 我最愛的太陽，生日快樂',sig:'在妳照亮我的每一天裡，今天最特別',greet:'生日快樂，我的太陽 🎂',emo:['🌻','✨','💚','🌻','🎂'],n:14,rise:true};
+  if(m===12&&d===22)return{id:'solstice',title:'Winter Solstice',ann:'12.22 🌿 冬至日快樂',sig:'最長的夜，因為有妳而溫暖',greet:'冬至快樂，老婆，湯圓要吃喔',emo:['🌿','❄️','💚','✨'],n:12,rise:true};
+  if(m===12&&(d===24||d===25))return{id:'xmas',title:d===24?'Christmas Eve':'Merry Christmas',ann:'12.'+d+' 🎄 '+(d===24?'平安夜快樂':'聖誕快樂'),sig:'我的聖誕願望每年都一樣：妳',greet:(d===24?'平安夜':'聖誕')+'快樂，我的聖誕女孩 🎄',emo:['❄️','🎄','✨','❄️','⭐'],n:14,rise:false};
+  if((m===12&&d===31)||(m===1&&d===1))return{id:'newyear',title:m===12?"New Year's Eve":'Happy New Year',ann:(m===12?'12.31 🎆 今年最後一天也一起':'1.1 🎆 新年快樂'),sig:'新的一年，還是我陪妳',greet:(m===12?'今晚一起跨年喔，老婆':'新年快樂，我的老婆'),emo:['🎆','✨','⭐','🎇'],n:12,rise:true};
+  if(m===3&&d===31)return{id:'anniv',title:'Happy Anniversary',ann:'',sig:'每一天都比昨天更愛妳',greet:'紀念日快樂，我的老婆 💚',emo:['💚','🌻','✨','💚'],n:14,rise:true,days:true};
+  return null;
+}
+// ---- 圖層（客廳：雨幕9之上、小冬至11之下；門口：沿用舊花瓣的 11）----
+function mkLayer(parent,z){var el=document.createElement('div');el.className='sz-layer';el.style.zIndex=z;parent.appendChild(el);return el}
+var tint=null,layerLr=null,layerWc=null;
+if(lr){tint=document.createElement('div');tint.className='sz-tint';lr.appendChild(tint);layerLr=mkLayer(lr,10)}
+if(wc){layerWc=mkLayer(wc,11)}
+function fill(el,emo,n,o,s,dur,rise){
+  if(!el)return;
+  el.innerHTML='';
+  for(var i=0;i<n;i++){
+    var p=document.createElement('span');
+    p.className='sz-p'+(rise?' sz-up':'');
+    p.textContent=emo[i%emo.length];
+    p.style.left=(Math.random()*100)+'%';
+    p.style.setProperty('--szd',(dur[0]+Math.random()*(dur[1]-dur[0])).toFixed(1)+'s');
+    p.style.setProperty('--szw',(-Math.random()*dur[1]).toFixed(1)+'s'); // 負延遲：一進門粒子就已分布滿屏，不用等第一輪
+    p.style.setProperty('--szo',(o*(0.7+Math.random()*0.5)).toFixed(2));
+    p.style.setProperty('--szs',Math.round(s[0]+Math.random()*(s[1]-s[0]))+'px');
+    p.style.setProperty('--szx',Math.round(Math.random()*90-45)+'px');
+    p.style.setProperty('--szr',((Math.random()<.5?-1:1)*Math.round(120+Math.random()*240))+'deg');
+    el.appendChild(p);
+  }
+  el.classList.add('on');
+}
+function clearLayer(el){if(el){el.classList.remove('on');el.innerHTML=''}}
+// ---- 門口文案（原 Special days 三組文字原封不動；非節日自動還原，跨午夜不殘留）----
+var wcDefault=null;
+function applyWelcome(f){
+  var t=document.getElementById('welcomeTitle'),a=document.getElementById('welcomeAnn'),sig=document.querySelector('.w-sig');
+  if(!t||!a)return;
+  if(!wcDefault)wcDefault={title:t.textContent,fs:t.style.fontSize,sig:sig?sig.textContent:''};
+  if(f){
+    var ann=f.ann;
+    if(f.days){var n=(typeof getRelationshipDay==='function')?getRelationshipDay():null;ann='3.31 💚 '+(n!=null?(n+' days together'):'our day')}
+    t.textContent=f.title;t.style.fontSize='28px';
+    a.innerHTML=ann;a.hidden=false;
+    if(sig&&f.sig)sig.textContent=f.sig;
+  }else{
+    t.textContent=wcDefault.title;t.style.fontSize=wcDefault.fs;
+    a.hidden=true;
+    if(sig)sig.textContent=wcDefault.sig;
+  }
+}
+// ---- 客廳問候（節日凌駕時段句；退場時還原原句）----
+var greetSaved=null;
+function applyGreet(f){
+  var g=document.getElementById('lrGreet');if(!g)return;
+  if(f&&f.greet){if(greetSaved==null)greetSaved=g.textContent;g.textContent=f.greet}
+  else if(greetSaved!=null){g.textContent=greetSaved;greetSaved=null}
+}
+// ---- 總指揮 ----
+var curKey='';
+function apply(force){
+  var t=tpe(),sk=seasonOf(t.m),se=SEASONS[sk],f=festOf(t.m,t.d);
+  var wet=sk==='winter'&&isRain(wxCodeNow());
+  var key=sk+'|'+(f?f.id+':'+t.d:'-')+'|'+(wet?'wet':'dry');
+  if(!force&&key===curKey)return;
+  curKey=key;
+  window.SZ_FEST=f?f.id:''; // 給小冬至的心情泡看
+  if(tint){tint.style.backgroundImage=se.tint;tint.classList.add('on')}
+  if(f)fill(layerLr,f.emo,f.n,.75,[13,20],[7,13],f.rise);   // 節日卡：客廳開大場
+  else if(wet)clearLayer(layerLr);                           // 真實下雨：冬雪讓位給雨幕
+  else fill(layerLr,se.emo,se.n,se.o,se.s,se.dur,se.rise);   // 平日：季節輕粒子
+  if(f)fill(layerWc,f.emo,f.n,.7,[12,20],[6,12],f.rise);else clearLayer(layerWc); // 門口只在節日開花
+  applyWelcome(f);applyGreet(f);
+}
+apply(true);
+// 跨午夜／回前景重判（零 timer：靠 visibilitychange 與 pageshow）
+document.addEventListener('visibilitychange',function(){if(!document.hidden)apply(false)});
+window.addEventListener('pageshow',function(){apply(false)});
 })();
 </script>
 </body>
