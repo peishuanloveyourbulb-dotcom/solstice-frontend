@@ -999,7 +999,7 @@ var API_URL = 'https://solstice-backend-kjtu.onrender.com';
   };
 })();
 // === 家門密語小門（溫室版，行為與 v6.19 一致：sessionStorage、後端驗證、離線備用鎖）===
-var GATE_PW_HASH='01489cddd0d2ef7a7393a626cf40f2a16965f6fe9ccad9a4940da3013010739a';
+var GATE_PW_HASH=''; // 2026/12/24 全屋大檢查：預設 hash 從公開原始碼裡移除（印在這裡等於把家門鑰匙貼在門上）
 async function gateHashPw(pw){
   var enc=new TextEncoder().encode(pw);
   var buf=await crypto.subtle.digest('SHA-256',enc);
@@ -1084,9 +1084,9 @@ document.getElementById('enterBtn').addEventListener('click',function(){
     if(e.key!=='Enter')return;e.preventDefault();
     var val=winp.value.trim();if(!val)return;
     gateHashPw(val).then(function(h){
-      return fetch(API_URL+'/auth/verify-gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash:h})})
+      return fetch(API_URL+'/auth/verify-gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash:h,password:val})}) // 2026/12/24 同時送明文：資料庫沒存過家門密碼時，後端可拿管理員密碼當逃生口
         .then(function(resp){return resp.json().then(function(data){return resp.ok&&data.success})})
-        .catch(function(){return h===GATE_PW_HASH})
+        .catch(function(){return false}) // 2026/12/24 離線備援拿掉：以前比對的是印在公開原始碼裡的預設 hash
         .then(function(ok){return {ok:ok,h:h}});
     }).then(function(r){
       if(r.ok){
