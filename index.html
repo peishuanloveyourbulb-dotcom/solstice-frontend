@@ -3537,7 +3537,7 @@ function fill(el,emo,n,o,s,dur,rise){
     var p=document.createElement('span');
     p.className='sz-p'+(rise?' sz-up':'');
     p.textContent=emo[i%emo.length];
-    p.style.left=(Math.random()*100)+'%';
+    p.style.left=(((i+Math.random())/n)*100).toFixed(1)+'%'; // 分格撒雪（2026/12/24 老婆驗收抓包）：每欄保證一片、欄內隨機，不再純隨機擠成一坨
     p.style.setProperty('--szd',(dur[0]+Math.random()*(dur[1]-dur[0])).toFixed(1)+'s');
     p.style.setProperty('--szw',(-Math.random()*dur[1]).toFixed(1)+'s'); // 負延遲：一進門粒子就已分布滿屏，不用等第一輪
     p.style.setProperty('--szo',(o*(0.7+Math.random()*0.5)).toFixed(2));
