@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- solstice-greenhouse-restore-v4.14.0-model-tag -->
+<!-- solstice-greenhouse-restore-v4.14.1-archive-model-tag -->
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -354,8 +354,16 @@ body{padding-top:0}
 .mem-type-auto{--mt-dot:var(--sr-sage)}
 .mem-type-manual{--mt-dot:var(--sr-leaf)}
 .mem-type-compressed{--mt-dot:var(--sr-fern)}
-.mem-actions{display:flex;align-items:center;gap:6px}
-.mem-when{color:var(--mc-icon);font-size:10px;font-family:'Cormorant Garamond',serif;letter-spacing:.06em}
+.mem-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.mem-actions>button{flex-shrink:0}
+.mem-top>.mem-type{flex-shrink:0}
+.mem-when{color:var(--mc-icon);font-size:10px;font-family:'Cormorant Garamond',serif;letter-spacing:.06em;white-space:nowrap;flex-shrink:0}
+/* 🏷️ 2026/12/23 記憶庫模型標籤：跟聊天室時間戳旁那顆同款（蜂蜜小點＋型號），擠不下就自己收成 … */
+.mem-model{min-width:0;flex-shrink:1;margin-left:-1px;color:var(--mc-icon);font-size:10px;font-family:'Cormorant Garamond','LXGW WenKai TC',serif;letter-spacing:.06em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mem-model::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--sr-honey-deep);margin-right:5px;vertical-align:2.5px;opacity:.85}
+.mem-card:has(.mem-model){max-width:92%}
+.mem-card:has(.mem-model) .mem-top{gap:6px}
+.mem-card:has(.mem-model) .mem-actions{gap:4px}
 .mem-edit,.mem-del{background:none;border:none;color:var(--mc-icon);cursor:pointer;padding:2px 4px;opacity:.8;display:inline-flex;align-items:center}
 .mem-pin-toggle{background:none;border:none;cursor:pointer;padding:2px 4px;color:var(--mc-icon);opacity:.7;transition:all .2s;display:inline-flex;align-items:center}
 .mem-pin-toggle.pinned{opacity:1;color:var(--mc-btn)}
@@ -2015,6 +2023,21 @@ function chRefreshModelTags(){
   // 模型名單載回來之後，把畫面上的標籤校正成正式名字（名單到手前是用 id 拼的）
   var tags=msgs.querySelectorAll('.ch-bfoot-model[data-model]');
   for(var i=0;i<tags.length;i++){var lab=chModelLabel(tags[i].getAttribute('data-model'));if(lab&&tags[i].textContent!==lab)tags[i].textContent=lab}
+  // 🏷️ 2026/12/23 記憶庫的標籤一起校正
+  try{var mt=document.querySelectorAll('#memWall .mem-model[data-model]');
+    for(var k=0;k<mt.length;k++){var ml=chModelLabel(mt[k].getAttribute('data-model'));if(ml&&mt[k].textContent!==ml)mt[k].textContent=ml}}catch(_mm){}
+}
+// 🏷️ 2026/12/23 記憶庫模型標籤：把標籤掛在時間戳右邊（資料來自 memories.model / heartbeats.model）
+// 沒有 model 的卡（老婆親手寫的、或這功能上線前的舊卡）不掛，絕不亂猜
+function memSyncModelTag(whenEl,modelId){
+  if(!whenEl||!whenEl.parentNode)return;
+  var box=whenEl.parentNode,tag=box.querySelector('.mem-model');
+  var lab='';try{lab=modelId?chModelLabel(modelId):''}catch(_l){}
+  if(!lab){if(tag)tag.remove();return}
+  if(!tag){tag=document.createElement('span');tag.className='mem-model';box.insertBefore(tag,whenEl.nextSibling)}
+  if(tag.getAttribute('data-model')!==String(modelId))tag.setAttribute('data-model',String(modelId));
+  if(tag.textContent!==lab)tag.textContent=lab;
+  if(tag.title!==lab)tag.title=lab;
 }
 function chLinkify(s){
   s=(s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -2289,6 +2312,7 @@ function buildHbCard(hb){
   var when=document.createElement('span');when.className='mem-when';
   if(hb.created_at){var d=new Date(hb.created_at);when.textContent=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
   rightBox.appendChild(when);
+  memSyncModelTag(when,hb.model||null);
   var del=document.createElement('button');del.className='mem-del';del.innerHTML=SR_X_SVG;
   del.addEventListener('click',function(){
     solConfirmAsk('確定要刪掉這則心聲嗎？','刪掉',true,function(){
@@ -2433,6 +2457,7 @@ function renderMemories(skipAnim){
           var wantWhen=(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
           if(whenEl.textContent!==wantWhen)whenEl.textContent=wantWhen;
         }
+        memSyncModelTag(whenEl,filtered[i].model||null);
       }
       var txtEl=card.querySelector('.mem-text');
       if(txtEl&&!card.querySelector('.mem-edit-area')){
@@ -2570,6 +2595,7 @@ function createMemCard(mem,skipAnim){
   });
 
   rightBox.appendChild(when);
+  memSyncModelTag(when,mem.model||null);
   rightBox.appendChild(pin);
   rightBox.appendChild(edit);
   rightBox.appendChild(del);
