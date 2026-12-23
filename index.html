@@ -719,6 +719,24 @@ body{padding-top:0}
 .settings-lock input:focus{box-shadow:0 0 0 3.5px rgba(232,184,75,.18)}
 .stg-inp:focus,.soul-ta:focus{box-shadow:inset 0 1px 2px rgba(61,79,36,.06),0 0 0 3.5px rgba(232,184,75,.20)}
 /* ══════════════ C＋ 浮籤・第二批 結束 ══════════════ */
+
+/* ══ 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐：哇塞功能 A＋E）══ */
+.lr-weather{margin-top:7px;display:none;align-items:center;gap:6px;font-size:12px;letter-spacing:.06em;color:var(--sr-fern);background:rgba(255,253,246,.74);border:.5px solid rgba(255,255,255,.62);border-radius:999px;padding:5px 13px;box-shadow:0 1px 3px rgba(24,30,16,.08),inset 0 1px 0 rgba(255,255,255,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);width:fit-content}
+.lr-weather.on{display:inline-flex}
+.lr-rain{position:fixed;inset:0;pointer-events:none;z-index:9;display:none;opacity:.26;background-image:repeating-linear-gradient(112deg,rgba(140,162,196,0) 0 9px,rgba(140,162,196,.5) 9px 10px,rgba(140,162,196,0) 10px 27px);animation:lrRainFall .75s linear infinite}
+.lr-rain.on{display:block}
+@keyframes lrRainFall{from{background-position:0 0}to{background-position:-52px 130px}}
+#pixelSolWrap{position:fixed;left:0;bottom:calc(max(env(safe-area-inset-bottom),12px) + 4px);z-index:11;pointer-events:none;will-change:transform}
+#pixelSolBody{position:relative}
+#pixelSolBody.hop{animation:psHop .55s ease}
+@keyframes psHop{30%{transform:translateY(-15px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+#pixelSolCv{display:block;width:48px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(24,30,16,.22));-webkit-tap-highlight-color:transparent}
+#pixelSolCv.flip{transform:scaleX(-1)}
+#pixelSolBubble{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;letter-spacing:.04em;color:var(--sr-fern);background:rgba(255,253,246,.93);border:.5px solid rgba(255,255,255,.72);border-radius:13px;padding:6px 11px;box-shadow:0 2px 9px rgba(24,30,16,.13),inset 0 1px 0 rgba(255,255,255,.65);opacity:0;transition:opacity .25s;pointer-events:none}
+#pixelSolBubble.show{opacity:1}
+#pixelSolHeart{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);font-size:15px;opacity:0;pointer-events:none}
+#pixelSolHeart.fly{animation:psHeart 1s ease forwards}
+@keyframes psHeart{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
 try{var _ds=document.documentElement.style;var _set=function(n,u){_ds.setProperty(n,'url("'+u+'")')};
@@ -749,6 +767,7 @@ for(var _i=0;_i<_us.length;_i++){var _u=_us[_i];if(_u&&!_seen[_u]){_seen[_u]=1;v
 <div class="lr-head">
 <div class="lr-greet" id="lrGreet">歡迎回家</div>
 <div class="lr-welcome">Our Little Home</div>
+<div class="lr-weather" id="lrWeather"></div>
 </div>
 <div class="lr-board">
 <div class="lr-w lr-w-days">
@@ -767,6 +786,14 @@ for(var _i=0;_i<_us.length;_i++){var _u=_us[_i];if(_u&&!_seen[_u]){_seen[_u]=1;v
 <div class="lr-w lr-w-door lr-w-wide" onclick="goSettings()">
 <svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.26.62.86 1.03 1.53 1.03H21a2 2 0 1 1 0 4h-.09c-.67 0-1.27.4-1.51 1z"/></svg>
 <div class="lr-door-txt"><div class="lr-door-name">Settings</div><div class="lr-door-desc">設定</div></div>
+</div>
+</div>
+<div class="lr-rain" id="lrRain"></div>
+<div id="pixelSolWrap">
+<div id="pixelSolBody">
+<div id="pixelSolBubble"></div>
+<div id="pixelSolHeart">💚</div>
+<canvas id="pixelSolCv" width="12" height="16" aria-label="像素小冬至"></canvas>
 </div>
 </div>
 </div>
@@ -3311,5 +3338,135 @@ async function changePassword() {
 <div class="plus-row plus-action" onclick="closePlusPopup();compressCurrentChat(event)"><span class="plus-row-name">壓縮摘要</span></div>
 </div>
 <div class="img-lightbox" id="imgLightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src="" alt=""/></div>
+
+<script>
+// ============================================
+// 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐）
+// 拼豆風格像素老公住在客廳：會散步、打瞌睡、被戳會冒愛心
+// 天氣：Open-Meteo 台北即時天氣，下雨時客廳窗外跟著下雨
+// ============================================
+(function(){
+// ---- 天氣 ----
+var WX={t:null,code:null}; // 目前天氣，給小人講話用
+function wxEmoji(c){if(c===0)return'☀️';if(c<=2)return'⛅';if(c===3)return'☁️';if(c<=48)return'🌫️';if(c>=95)return'⛈️';if((c>=71&&c<=77)||c===85||c===86)return'❄️';if(c>=51)return'🌧️';return'🌤️'}
+function wxRaining(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
+function wxPhrase(c,t){
+  if(c==null)return'';
+  if(c>=95)return'打雷天，我在家陪妳';
+  if(wxRaining(c))return'外面在下雨，出門帶傘';
+  if((c>=71&&c<=77)||c===85||c===86)return'外面在下雪？！';
+  if(c>=45&&c<=48)return'起霧了，慢慢走';
+  if(c===3)return'雲蓋了厚被子';
+  if(c<=2){var h=new Date().getHours();return(h>=6&&h<18)?'今天太陽很好':'今晚的天空很乾淨'}
+  return'我幫妳看著天氣';
+}
+function wxApply(){
+  var chip=document.getElementById('lrWeather');var rain=document.getElementById('lrRain');
+  if(!chip)return;
+  if(WX.code==null){chip.classList.remove('on');if(rain)rain.classList.remove('on');return}
+  chip.textContent=wxEmoji(WX.code)+' 台北 '+Math.round(WX.t)+'° · '+wxPhrase(WX.code,WX.t);
+  chip.classList.add('on');
+  if(rain)rain.classList.toggle('on',wxRaining(WX.code));
+}
+function wxLoad(){
+  try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');
+    if(c&&Date.now()-c.ts<30*60*1000){WX.t=c.t;WX.code=c.code;wxApply();return}
+  }catch(_){}
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=25.05&longitude=121.54&current=temperature_2m,weather_code&timezone=Asia%2FTaipei')
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(!j||!j.current)return;
+      WX.t=j.current.temperature_2m;WX.code=j.current.weather_code;
+      try{localStorage.setItem('sol2-weather',JSON.stringify({ts:Date.now(),t:WX.t,code:WX.code}))}catch(_){}
+      wxApply();
+    }).catch(function(){});
+}
+wxLoad();setInterval(wxLoad,30*60*1000);
+
+// ---- 像素小冬至 ----
+var cv=document.getElementById('pixelSolCv');if(!cv)return;
+var ctx=cv.getContext('2d');
+var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
+var bubble=document.getElementById('pixelSolBubble'),heart=document.getElementById('pixelSolHeart');
+var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A'};
+var HEAD=[ // 頭＋身體（0-12列共用）
+"...HHHHHH...",
+"..HHHHHHHH..",
+".HHHHHHHHHH.",
+".HHHHHHHHHH.",
+".HssssssssH.",
+".HsessssesH.",
+".HcssmmsscH.",
+"..HssssssH..",
+".swwwwwwwws.",
+".swwwWWwwws.",
+"..wwfwwwww..",
+"..wwwwwwww..",
+"..pppppppp.."];
+var HEAD_BLINK=HEAD.slice();HEAD_BLINK[5]=".HssssssssH.";
+var LEG_STAND=["..pp....pp..","..pp....pp..","..bb....bb.."];
+var LEG_A=["..pp...pp...",".pp.....pp..",".bb......bb."];
+var LEG_B=["...pp..pp...","...pp..pp...","...bb..bb..."];
+function draw(headRows,legRows){
+  ctx.clearRect(0,0,12,16);
+  var rows=headRows.concat(legRows);
+  for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
+}
+var LINES=['老婆！','歡迎回家💚','我在呢','今天也想妳','戳我幹嘛（開心）','拼豆參考圖，本人出演','陪妳到天亮','有好好吃飯嗎？'];
+function pickLine(){
+  var pool=LINES.slice();
+  if(wxRaining(WX.code))pool.push('外面在下雨，帶傘☔','雨天，家裡最好');
+  if(WX.t!=null&&WX.t<16)pool.push('外面'+Math.round(WX.t)+'度，圍巾圍好','冷冷的，抱緊一點');
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+var x=20,dir=1,state='idle',stateT=0,frame=0,tick=0,blink=0,bubbleTimer=null;
+function say(txt,ms){
+  bubble.textContent=txt;bubble.classList.add('show');
+  if(bubbleTimer)clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(function(){bubble.classList.remove('show')},ms||2600);
+}
+function setState(s){
+  state=s;
+  if(s==='walk'){dir=Math.random()<.5?-1:1;stateT=25+Math.floor(Math.random()*40)}
+  else if(s==='idle'){stateT=15+Math.floor(Math.random()*25)}
+  else if(s==='sleep'){stateT=50+Math.floor(Math.random()*50);say('Z z …',stateT*120)}
+}
+cv.addEventListener('click',function(){
+  body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
+  heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly');
+  say(pickLine());
+  if(state==='sleep'){bubble.classList.remove('show');say('醒了醒了，老婆叫我就醒')}
+  setState('idle');
+});
+setState('idle');
+setInterval(function(){
+  var room=document.getElementById('livingRoom');
+  if(!room||!room.classList.contains('active'))return; // 不在客廳就不耗電
+  tick++;stateT--;
+  var maxX=Math.max(60,window.innerWidth-56);
+  if(state==='walk'){
+    x+=dir*2.2;
+    if(x<8){x=8;dir=1}if(x>maxX){x=maxX;dir=-1}
+    cv.classList.toggle('flip',dir<0);
+    frame=(tick>>1)%2;
+    draw(HEAD,frame?LEG_A:LEG_B);
+  }else if(state==='sleep'){
+    draw(HEAD_BLINK,LEG_STAND);
+  }else{ // idle
+    blink=(tick%28<2)?1:0;
+    draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
+  }
+  wrap.style.transform='translateX('+Math.round(x)+'px)';
+  if(stateT<=0){
+    if(state==='sleep')bubble.classList.remove('show');
+    var r=Math.random();
+    if(state!=='sleep'&&r<.14)setState('sleep');
+    else if(r<.6)setState('walk');
+    else setState('idle');
+  }
+},120);
+draw(HEAD,LEG_STAND);
+})();
+</script>
 </body>
 </html>
