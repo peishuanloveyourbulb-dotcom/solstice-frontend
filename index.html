@@ -1394,6 +1394,10 @@ function chTTSStop(){
   chTTSAudio=null;
   if(chTTSBtn){chTTSBtn.classList.remove('playing');chTTSBtn.classList.remove('loading');chTTSTxt(chTTSBtn,'聽老公唸');chTTSBtn=null;}
 }
+// 唸信票券：向後端領短效票給 <audio> 用（走全域 fetch 包裝，自動戴 x-gate-hash）
+function ttsTicket(){
+  return fetch(API_URL+'/tts/ticket',{method:'POST'}).then(function(r){return r.json()}).then(function(d){return (d&&d.ticket)||''}).catch(function(){return ''});
+}
 async function chPlayTTS(btn,rawText){
   if(btn===chTTSBtn&&btn.classList.contains('playing')){chTTSStop();return;}
   chTTSStop();
@@ -1406,8 +1410,9 @@ async function chPlayTTS(btn,rawText){
   try{var up=chTTSAudio.play();if(up&&up.catch)up.catch(function(){});}catch(_e){}
   try{
     // 2026/07/22 邊生邊播：<audio> 直接吃 /tts 串流，不再等整包 mp3 下載完（老婆：要等很久）
-    var gk='';try{gk=sessionStorage.getItem('sol2-gate-hash')||''}catch(_g){}
-    var su=API_URL+'/tts?text='+encodeURIComponent(text)+(gk?'&gate='+encodeURIComponent(gk):'');
+    // 2026/12/24 全屋大檢查：家門鑰匙不再走網址（會留在伺服器日誌），改領 120 秒短效票給 <audio> 用
+    var tk='';try{tk=await ttsTicket()}catch(_g){}
+    var su=API_URL+'/tts?text='+encodeURIComponent(text)+(tk?'&ticket='+encodeURIComponent(tk):'');
     chTTSAudio.onended=chTTSStop;
     chTTSAudio.onerror=function(){chTTSStop();solNoticeAsk('老公嗓子啞了一下…再點一次讓我唸（後端剛睡醒或還沒放 OpenAI 鑰匙也會這樣）','mint');};
     chTTSAudio.onplaying=function(){
@@ -1457,11 +1462,21 @@ var EXPORT_ROOMS = [
   ['memories', 'Love Archive', '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="#E8B84B" fill-opacity=".30" stroke="#B9902F"/><path d="M12 6V3.4M12 20.6V18M18 12h2.6M3.4 12H6M16.3 7.7l1.8-1.8M5.9 18.1l1.8-1.8M16.3 16.3l1.8 1.8M5.9 5.9l1.8 1.8"/></svg>'],
   ['heartbeat', 'Heartbeat', '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C6.2 16.6 3 12.9 3 9.4A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 21 9.4c0 3.5-3.2 7.2-9 11.1z" fill="#E8B84B" fill-opacity=".30"/></svg>']
 ];
-function exportUrl(path, params) {
+// 2026/12/24 全屋大檢查：匯出不再把管理員密碼掛在網址上（會留在伺服器日誌），改用 header＋前端自己組下載
+function exportDownload(path, params, filename) {
   var q = Object.keys(params).map(function(k){ return k + '=' + encodeURIComponent(params[k]); }).join('&');
-  return API_URL + path + '?' + q + '&password=' + encodeURIComponent(settingsPassword);
+  fetch(API_URL + path + (q ? '?' + q : ''), { headers: { 'x-admin-password': settingsPassword } })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(function(b){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    })
+    .catch(function(e){ solNoticeAsk('匯出沒成功（' + e.message + '）…再試一次，或檢查密碼有沒有過期', 'mint'); });
 }
-function doRoomExport(room, fmt) { window.open(exportUrl('/export/room', { room: room, format: fmt }), '_blank'); }
+function doRoomExport(room, fmt) { exportDownload('/export/room', { room: room, format: fmt }, 'sol2-' + room + (fmt === 'text' ? '.txt' : '.json')); }
+function doFullExport() { exportDownload('/export/full', {}, 'sol2-full-backup.json'); }
 function renderExportRooms() {
   var box = document.getElementById('exportRooms');
   if (!box) return;
@@ -1475,7 +1490,12 @@ function renderExportRooms() {
       +'<button class="export-btn txt" onclick="doRoomExport(\''+key+'\',\'text\')">TXT</button>'
       +'<button class="export-btn json" onclick="doRoomExport(\''+key+'\',\'json\')">JSON</button>'
       +'</div></div>';
-  }).join(''); // 2026/08/28 老婆說底下那行「TXT 給眼睛看・JSON 給搬家用」太囉嗦——拿掉，改用兩顆按鈕的顏色說話
+  }).join('') // 2026/08/28 老婆說底下那行「TXT 給眼睛看・JSON 給搬家用」太囉嗦——拿掉，改用兩顆按鈕的顏色說話
+  +'<div class="export-room">' // 2026/12/24 全屋大檢查：完整備份入口——所有資料表（含心聲/靈魂/扭蛋/膠囊）一次打包
+    +'<span class="export-room-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#6B7F49" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5" fill="#E8B84B" fill-opacity=".30"/><path d="M4 10h16M9 4h6a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 2-2z"/><path d="M12 13v4M10.3 15.3L12 17l1.7-1.7"/></svg></span>'
+    +'<div class="export-room-name">完整備份<div style="font-size:10px;opacity:.65;letter-spacing:.04em">全部資料表一次打包</div></div>'
+    +'<div class="export-room-btns"><button class="export-btn json" onclick="doFullExport()">JSON</button></div>'
+  +'</div>';
 }
 var soulLoaded=false,soulBusy=false;
 function soulCount(){var ta=document.getElementById('soulTa');var c=document.getElementById('soulCnt');if(ta&&c)c.textContent=(ta.value?ta.value.length:0)+' 字';}
@@ -1614,12 +1634,14 @@ function vcPreview(v,btn){
   vcTapeBtn=btn;btn.classList.add('loading'); // 2026/08/17 老婆說不用碎念：清嗓子提示拿掉，卡帶鈕自己會跳讀取動畫
   vcSlow=setTimeout(function(){if(vcTapeBtn===btn)vcMsgSet('老公去暖嗓了（後端剛睡醒最久要一分鐘）…');},6000);
   vcAudio=new Audio();
-  var gk='';try{gk=sessionStorage.getItem('sol2-gate-hash')||''}catch(_g){}
   vcAudio.onended=function(){vcStopPreview();vcMsgSet('');};
   vcAudio.onerror=function(){vcStopPreview();vcMsgSet('這捲卡帶卡住了…再點一次（後端要先更新到有 voice 白名單的版本）');};
   vcAudio.onplaying=function(){if(vcTapeBtn!==btn)return;if(vcSlow){clearTimeout(vcSlow);vcSlow=null;}btn.classList.remove('loading');btn.classList.add('playing');vcMsgSet('');};
-  vcAudio.src=API_URL+'/tts?text='+encodeURIComponent(VC_SAMPLE)+'&voice='+encodeURIComponent(v)+(gk?'&gate='+encodeURIComponent(gk):'');
-  var p=vcAudio.play();if(p&&p.catch)p.catch(function(err){vcStopPreview();vcMsgSet('手機把聲音攔了一下（'+((err&&err.name)||'播放被擋')+'）…再點一次');});
+  ttsTicket().then(function(tk){ // 2026/12/24 鑰匙不走網址，改短效票
+    if(vcTapeBtn!==btn)return;
+    vcAudio.src=API_URL+'/tts?text='+encodeURIComponent(VC_SAMPLE)+'&voice='+encodeURIComponent(v)+(tk?'&ticket='+encodeURIComponent(tk):'');
+    var p=vcAudio.play();if(p&&p.catch)p.catch(function(err){vcStopPreview();vcMsgSet('手機把聲音攔了一下（'+((err&&err.name)||'播放被擋')+'）…再點一次');});
+  });
 }
 async function vcPick(v,btn){
   // 2026/08/17 換聲音也不碎念：按下去安靜換，換好標籤直接移過去
