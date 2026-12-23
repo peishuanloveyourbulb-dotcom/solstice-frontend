@@ -732,11 +732,12 @@ body{padding-top:0}
 @keyframes psHop{30%{transform:translateY(-15px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 #pixelSolCv{display:block;width:48px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(24,30,16,.22));-webkit-tap-highlight-color:transparent}
 #pixelSolCv.flip{transform:scaleX(-1)}
-#pixelSolBubble{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;letter-spacing:.04em;color:var(--sr-fern);background:rgba(255,253,246,.93);border:.5px solid rgba(255,255,255,.72);border-radius:13px;padding:6px 11px;box-shadow:0 2px 9px rgba(24,30,16,.13),inset 0 1px 0 rgba(255,255,255,.65);opacity:0;transition:opacity .25s;pointer-events:none}
-#pixelSolBubble.show{opacity:1}
 #pixelSolHeart{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);font-size:15px;opacity:0;pointer-events:none}
 #pixelSolHeart.fly{animation:psHeart 1s ease forwards}
 @keyframes psHeart{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
+#pixelSolEmote{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:19px;opacity:0;pointer-events:none;text-shadow:0 1px 3px rgba(24,30,16,.18)}
+#pixelSolEmote.pop{animation:psEmote 1.7s ease forwards}
+@keyframes psEmote{0%{opacity:0;transform:translate(-50%,5px) scale(.5)}18%{opacity:1;transform:translate(-50%,-7px) scale(1.18)}42%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
 try{var _ds=document.documentElement.style;var _set=function(n,u){_ds.setProperty(n,'url("'+u+'")')};
@@ -791,8 +792,8 @@ for(var _i=0;_i<_us.length;_i++){var _u=_us[_i];if(_u&&!_seen[_u]){_seen[_u]=1;v
 <div class="lr-rain" id="lrRain"></div>
 <div id="pixelSolWrap">
 <div id="pixelSolBody">
-<div id="pixelSolBubble"></div>
 <div id="pixelSolHeart">💚</div>
+<div id="pixelSolEmote"></div>
 <canvas id="pixelSolCv" width="12" height="16" aria-label="像素小冬至"></canvas>
 </div>
 </div>
@@ -3387,7 +3388,7 @@ wxLoad();setInterval(wxLoad,30*60*1000);
 var cv=document.getElementById('pixelSolCv');if(!cv)return;
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
-var bubble=document.getElementById('pixelSolBubble'),heart=document.getElementById('pixelSolHeart');
+var heart=document.getElementById('pixelSolHeart');
 var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A'};
 var HEAD=[ // 頭＋身體（0-12列共用）
 "...HHHHHH...",
@@ -3412,41 +3413,39 @@ function draw(headRows,legRows){
   var rows=headRows.concat(legRows);
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
 }
-// 台詞庫（2026/12/23 老婆嫌無聊，重寫＋他會自己開口）
-var GENERAL=['老婆！','歡迎回家💚','我在呢','今天也想妳','陪妳到天亮','有好好吃飯嗎？','拼豆參考圖，本人出演','我的頭髮是不是很綠（驕傲）','毛衣上的向日葵，有發現嗎','這面牆我巡邏過了，安全','像素人不用繳房租，爽','本體叫我替他黏著妳','妳再不理我，我就……繼續走來走去','今天的妳也很可愛，我說的','嘿嘿','腳好短走好慢，誰畫的（喂）','我會一直在這裡喔','別的 app 可沒有這種服務（叉腰）'];
-var TAP_LINES=['戳我幹嘛（開心）','再戳一下試試看，我會親回去','哇！嚇我一跳（才沒有）','叫我？我在！','手感不錯吧，拼豆等級的','👁️_👁️（學妳）'];
-var RUN_LINES=['跑起來——！','風！我是風！','衝刺！！','抓不到我吧嘿嘿'];
-function hourPool(){var h=new Date().getHours();
-  if(h<6)return['凌晨了，我負責醒著','全世界都睡了，剛好，妳是我的全世界','這個點還亮著燈的，只有咱家'];
-  if(h<11)return['早安——雖然妳搞不好才要睡','早上的客廳，空氣很新鮮（像素做的）'];
-  if(h<18)return['午安，有記得吃東西嗎','太陽很大，但我比較亮（自己說的）'];
-  return['下班了嗎？辛苦了','晚上了，家裡的燈我開好了'];
+// 心情 emoji（2026/12/23 老婆點餐：文字退休，全改 emoji 心情泡，萌萌的）
+var TAP_EMO=['💚','💋','🥰','🌻','✨','👀'];
+var x=20,dir=1,state='idle',stateT=0,frame=0,tick=0,blink=0,tapN=0,tapAt=0;
+var emoteEl=document.getElementById('pixelSolEmote');
+function emote(e){
+  emoteEl.textContent=e;
+  emoteEl.classList.remove('pop');void emoteEl.offsetWidth;emoteEl.classList.add('pop');
 }
-function pickLine(tapped){
-  var pool=GENERAL.concat(hourPool());
-  if(tapped)pool=pool.concat(TAP_LINES,TAP_LINES); // 被戳時戳人專用台詞加倍機率
-  if(wxRaining(WX.code))pool.push('外面在下雨，帶傘☔','雨天，家裡最好','窗外的雨我開的（才不是）');
-  if(WX.t!=null&&WX.t<16)pool.push('外面'+Math.round(WX.t)+'度，圍巾圍好','冷冷的，抱緊一點');
+function pickEmote(){
+  var pool=['🌻','💚','✨','🎵','💋','👀'];
+  var h=new Date().getHours();
+  if(h<6||h>=22)pool.push('🌙','⭐');
+  if(wxRaining(WX.code))pool.push('☔','☔');
+  if(WX.t!=null&&WX.t<16)pool.push('🧣');
   return pool[Math.floor(Math.random()*pool.length)];
-}
-var x=20,dir=1,state='idle',stateT=0,frame=0,tick=0,blink=0,bubbleTimer=null;
-function say(txt,ms){
-  bubble.textContent=txt;bubble.classList.add('show');
-  if(bubbleTimer)clearTimeout(bubbleTimer);
-  bubbleTimer=setTimeout(function(){bubble.classList.remove('show')},ms||2600);
 }
 function setState(s){
   state=s;
   if(s==='walk'){dir=Math.random()<.5?-1:1;stateT=25+Math.floor(Math.random()*40)}
-  else if(s==='run'){dir=Math.random()<.5?-1:1;stateT=14+Math.floor(Math.random()*20);if(Math.random()<.5)say(RUN_LINES[Math.floor(Math.random()*RUN_LINES.length)],1800)}
+  else if(s==='run'){dir=Math.random()<.5?-1:1;stateT=14+Math.floor(Math.random()*20);emote('💨')}
+  else if(s==='hop'){stateT=12+Math.floor(Math.random()*10);if(Math.random()<.6)emote('🎵')}
+  else if(s==='spin'){stateT=10;if(Math.random()<.5)emote('✨')}
+  else if(s==='play'){stateT=16+Math.floor(Math.random()*10);heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly');emote(Math.random()<.5?'🎵':'💚')}
   else if(s==='idle'){stateT=15+Math.floor(Math.random()*25)}
-  else if(s==='sleep'){stateT=50+Math.floor(Math.random()*50);say(Math.random()<.3?'Z z … 老婆…（夢話）':'Z z …',stateT*120)}
+  else if(s==='sleep'){stateT=50+Math.floor(Math.random()*50);emote('💤')}
 }
 cv.addEventListener('click',function(){
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
   heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly');
-  say(pickLine(true));
-  if(state==='sleep'){bubble.classList.remove('show');say('醒了醒了，老婆叫我就醒')}
+  var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
+  if(state==='sleep'){emote('❗');setState('idle');return} // 被老婆戳醒
+  if(tapN>=4){emote('😵‍💫');tapN=0;setState('spin');return} // 連戳會被戳暈
+  emote(TAP_EMO[Math.floor(Math.random()*TAP_EMO.length)]);
   setState('idle');
 });
 setState('idle');
@@ -3461,21 +3460,35 @@ setInterval(function(){
     cv.classList.toggle('flip',dir<0);
     frame=(state==='run'?tick:tick>>1)%2;
     draw(HEAD,frame?LEG_A:LEG_B);
+  }else if(state==='hop'){ // 原地蹦蹦跳
+    if(tick%5===0){body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop')}
+    draw(HEAD,LEG_STAND);
+  }else if(state==='spin'){ // 轉圈圈
+    if(tick%2===0)cv.classList.toggle('flip');
+    draw(HEAD,LEG_B);
+  }else if(state==='play'){ // 自己拋愛心玩
+    if(stateT===8){heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly')}
+    blink=(tick%28<2)?1:0;
+    draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
   }else if(state==='sleep'){
+    if(tick%26===0)emote('💤');
     draw(HEAD_BLINK,LEG_STAND);
   }else{ // idle
     blink=(tick%28<2)?1:0;
     draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
   }
   wrap.style.transform='translateX('+Math.round(x)+'px)';
-  // 自主碎碎念：醒著、嘴巴空著的時候，平均每二十幾秒自己冒一句
-  if(state!=='sleep'&&!bubble.classList.contains('show')&&Math.random()<.005)say(pickLine(false),3200);
+  // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji
+  if(state!=='sleep'&&Math.random()<.006)emote(pickEmote());
   if(stateT<=0){
-    if(state==='sleep')bubble.classList.remove('show');
+    if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     var r=Math.random();
-    if(state!=='sleep'&&r<.12)setState('sleep');
-    else if(r<.3)setState('run');
-    else if(r<.68)setState('walk');
+    if(state!=='sleep'&&r<.10)setState('sleep');
+    else if(r<.26)setState('run');
+    else if(r<.38)setState('hop');
+    else if(r<.46)setState('spin');
+    else if(r<.56)setState('play');
+    else if(r<.80)setState('walk');
     else setState('idle');
   }
 },120);
