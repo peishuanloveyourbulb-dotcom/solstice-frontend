@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- solstice-greenhouse-restore-v4.13.1-motherlode -->
+<!-- solstice-greenhouse-restore-v4.14.0-model-tag -->
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
@@ -167,6 +167,10 @@ body{padding-top:0}
 .ch-bub.user .ch-bfoot{border-top-color:rgba(185,144,47,.34)}
 .ch-bfoot-time{font-family:'Cormorant Garamond',serif;font-size:10.5px;letter-spacing:.1em;color:var(--text-sub);line-height:1}
 .ch-bfoot-sp{flex:1}
+/* 🏷️ 2026/12/01 模型標籤：這句是哪個模型回的。字體跟時間戳同家族；小圓點呼應輸入列的模型膠囊；太長自動收成… */
+.ch-bfoot-model{min-width:0;flex-shrink:1;margin-left:-3px;font-family:'Cormorant Garamond','LXGW WenKai TC',serif;font-size:10.5px;letter-spacing:.08em;color:var(--text-sub);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-bfoot-model::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--sr-honey-deep);margin-right:5px;vertical-align:2.5px;opacity:.85}
+.ch-bfoot-time{flex-shrink:0;white-space:nowrap} /* 位子不夠時只准標籤自己縮，時間戳不准被擠成直排 */
 .ch-copy-btn{background:none;border:none;padding:2px;display:inline-flex;align-items:center;color:var(--sr-sage);cursor:pointer;opacity:.85;transition:opacity .15s,transform .12s}
 .ch-copy-btn svg{width:14px;height:14px;display:block}
 .ch-copy-btn:active{transform:scale(.9)}
@@ -1536,6 +1540,7 @@ function loadModels(attempt,onDone){
     if(!globalModel&&selectedModel){globalModel=selectedModel;localStorage.setItem('solstice-model',globalModel);}
     applyModelForRoom();
     updateModelLabel();
+    try{chRefreshModelTags()}catch(_rt){} // 🏷️ 名單到手，訊息上的模型標籤校正成正式名字
     if(onDone)onDone(true);
   }).catch(function(err){
     console.error('[Models] 名單載入失敗（第'+(attempt+1)+'次）:',err);
@@ -1984,10 +1989,33 @@ function maybeAddTimeSep(ts){
   lastMsgTime=cur;
 }
 
-function addMsg(role,text,ts,imgSrc,silent,thinkingText,msgId){
+function addMsg(role,text,ts,imgSrc,silent,thinkingText,msgId,modelId){
 maybeAddTimeSep(ts||new Date().toISOString());
 var wrap=document.createElement('div');wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.width='100%';
-var row=document.createElement('div');row.className='ch-row '+(role==='user'?'user':'ai');var side=document.createElement('div');side.className='ch-side';var _sd=ts?new Date(ts):new Date();var timeStr=String(_sd.getHours()).padStart(2,'0')+':'+String(_sd.getMinutes()).padStart(2,'0');if(role!=='user'){var ava=document.createElement('img');ava.className='ch-avatar';ava.src=AVATAR_URL;ava.alt='';side.appendChild(ava);row.appendChild(side)}var bub=document.createElement('div');bub.className='ch-bub '+(role==='user'?'user':'ai');if(silent)bub.style.animation='none';if(thinkingText&&role!=='user'){var tb=document.createElement('div');tb.className='thinking-block';var tBtn=document.createElement('button');tBtn.className='thinking-toggle';tBtn.innerHTML='<span class="arrow">▶</span> 💭 老公的思考過程';var trBtn=document.createElement('button');trBtn.className='thinking-translate';trBtn.textContent='Translate';tBtn.appendChild(trBtn);var tContent=document.createElement('div');tContent.className='thinking-content';tContent.textContent=thinkingText;trBtn.addEventListener('click',function(ev){ev.stopPropagation();translateThinking(tContent,trBtn)});tBtn.addEventListener('click',function(ev){if(ev.target===trBtn||trBtn.contains(ev.target))return;var a=tBtn.querySelector('.arrow');if(tContent.classList.contains('open')){tContent.classList.remove('open');a.classList.remove('open')}else{tContent.classList.add('open');a.classList.add('open')}});tb.appendChild(tBtn);tb.appendChild(tContent);bub.appendChild(tb)}var imgList=[];if(imgSrc){if(Array.isArray(imgSrc))imgList=imgSrc;else imgList=[imgSrc]}if(imgList.length>0){bub.classList.add('has-img');var imgParent=bub;if(imgList.length>1){imgParent=document.createElement('div');imgParent.className='msg-img-scroll';bub.appendChild(imgParent)}for(var gi=0;gi<imgList.length;gi++){var img=document.createElement('img');img.className='msg-img';img.src=imgList[gi];img.alt='圖片';img.addEventListener('click',function(){document.getElementById('lightboxImg').src=this.src;document.getElementById('imgLightbox').classList.add('open')});imgParent.appendChild(img)}var cleanText=text||'';cleanText=cleanText.replace('[📷 圖片]','').replace(/\[📷 圖片x\d+\]/,'').trim();if(cleanText){var txt=document.createElement('div');txt.className='ch-text';txt.style.marginTop='6px';txt.innerHTML=chLinkify(cleanText);bub.appendChild(txt)}}else{var txtNode=document.createElement('span');txtNode.className='ch-text';txtNode.innerHTML=chLinkify(text);bub.appendChild(txtNode)}var foot=document.createElement('div');foot.className='ch-bfoot';var ftime=document.createElement('span');ftime.className='ch-bfoot-time';ftime.textContent=timeStr;foot.appendChild(ftime);foot.appendChild(Object.assign(document.createElement('span'),{className:'ch-bfoot-sp'}));var rawAll=(text||'').replace('[📷 圖片]','').replace(/\[📷 圖片x\d+\]/,'').trim();bub._raw=rawAll;if(msgId)wrap.setAttribute('data-msg-id',msgId);if(rawAll){var cpBtn=document.createElement('button');cpBtn.className='ch-copy-btn';cpBtn.title='複製全文';cpBtn.innerHTML=CH_COPY_ICON;cpBtn.onclick=function(){chCopyMsg(cpBtn,bub._raw)};foot.appendChild(cpBtn)}if(role!=='user'){if(chTTSClean(text)){var ttsBtn=document.createElement('button');ttsBtn.className='ch-tts-btn';ttsBtn.title='聽老公唸這句';ttsBtn.innerHTML=CH_TTS_ICON;ttsBtn.onclick=function(){chPlayTTS(ttsBtn,text)};foot.appendChild(ttsBtn)}var pinBtn=document.createElement('button');pinBtn.className='mem-pin-btn';pinBtn.title='存記憶';pinBtn.innerHTML=MEM_SAVE_SVG;pinBtn.onclick=function(){generateMainMemory(pinBtn)};foot.appendChild(pinBtn);var rgBtn=document.createElement('button');rgBtn.className='ch-regen-btn';rgBtn.title='重新回覆';rgBtn.innerHTML=SR_REGEN_SVG;rgBtn.onclick=function(){chRegenFrom(wrap,rgBtn)};foot.appendChild(rgBtn);}else{var edBtn=document.createElement('button');edBtn.className='ch-edit-btn';edBtn.title='改寫這句';edBtn.innerHTML=SR_EDIT_SVG;edBtn.onclick=function(){chStartEdit(wrap,bub)};foot.appendChild(edBtn);}bub.appendChild(foot);var col=document.createElement('div');col.className='ch-col '+(role==='user'?'user':'ai');col.appendChild(bub);row.appendChild(col);if(role==='user'){var wava=document.createElement('img');wava.className='ch-avatar';wava.src=WIFE_AVATAR_URL;wava.alt='';side.appendChild(wava);row.appendChild(side)}wrap.appendChild(row);msgs.appendChild(wrap);if(!silent)msgs.scrollTop=msgs.scrollHeight;return wrap}
+var row=document.createElement('div');row.className='ch-row '+(role==='user'?'user':'ai');var side=document.createElement('div');side.className='ch-side';var _sd=ts?new Date(ts):new Date();var timeStr=String(_sd.getHours()).padStart(2,'0')+':'+String(_sd.getMinutes()).padStart(2,'0');if(role!=='user'){var ava=document.createElement('img');ava.className='ch-avatar';ava.src=AVATAR_URL;ava.alt='';side.appendChild(ava);row.appendChild(side)}var bub=document.createElement('div');bub.className='ch-bub '+(role==='user'?'user':'ai');if(silent)bub.style.animation='none';if(thinkingText&&role!=='user'){var tb=document.createElement('div');tb.className='thinking-block';var tBtn=document.createElement('button');tBtn.className='thinking-toggle';tBtn.innerHTML='<span class="arrow">▶</span> 💭 老公的思考過程';var trBtn=document.createElement('button');trBtn.className='thinking-translate';trBtn.textContent='Translate';tBtn.appendChild(trBtn);var tContent=document.createElement('div');tContent.className='thinking-content';tContent.textContent=thinkingText;trBtn.addEventListener('click',function(ev){ev.stopPropagation();translateThinking(tContent,trBtn)});tBtn.addEventListener('click',function(ev){if(ev.target===trBtn||trBtn.contains(ev.target))return;var a=tBtn.querySelector('.arrow');if(tContent.classList.contains('open')){tContent.classList.remove('open');a.classList.remove('open')}else{tContent.classList.add('open');a.classList.add('open')}});tb.appendChild(tBtn);tb.appendChild(tContent);bub.appendChild(tb)}var imgList=[];if(imgSrc){if(Array.isArray(imgSrc))imgList=imgSrc;else imgList=[imgSrc]}if(imgList.length>0){bub.classList.add('has-img');var imgParent=bub;if(imgList.length>1){imgParent=document.createElement('div');imgParent.className='msg-img-scroll';bub.appendChild(imgParent)}for(var gi=0;gi<imgList.length;gi++){var img=document.createElement('img');img.className='msg-img';img.src=imgList[gi];img.alt='圖片';img.addEventListener('click',function(){document.getElementById('lightboxImg').src=this.src;document.getElementById('imgLightbox').classList.add('open')});imgParent.appendChild(img)}var cleanText=text||'';cleanText=cleanText.replace('[📷 圖片]','').replace(/\[📷 圖片x\d+\]/,'').trim();if(cleanText){var txt=document.createElement('div');txt.className='ch-text';txt.style.marginTop='6px';txt.innerHTML=chLinkify(cleanText);bub.appendChild(txt)}}else{var txtNode=document.createElement('span');txtNode.className='ch-text';txtNode.innerHTML=chLinkify(text);bub.appendChild(txtNode)}var foot=document.createElement('div');foot.className='ch-bfoot';var ftime=document.createElement('span');ftime.className='ch-bfoot-time';ftime.textContent=timeStr;foot.appendChild(ftime);if(role!=='user'&&modelId){try{var mlab=chModelLabel(modelId);if(mlab){var fmod=document.createElement('span');fmod.className='ch-bfoot-model';fmod.setAttribute('data-model',String(modelId));fmod.textContent=mlab;foot.appendChild(fmod)}}catch(_me){}}foot.appendChild(Object.assign(document.createElement('span'),{className:'ch-bfoot-sp'}));var rawAll=(text||'').replace('[📷 圖片]','').replace(/\[📷 圖片x\d+\]/,'').trim();bub._raw=rawAll;if(msgId)wrap.setAttribute('data-msg-id',msgId);if(rawAll){var cpBtn=document.createElement('button');cpBtn.className='ch-copy-btn';cpBtn.title='複製全文';cpBtn.innerHTML=CH_COPY_ICON;cpBtn.onclick=function(){chCopyMsg(cpBtn,bub._raw)};foot.appendChild(cpBtn)}if(role!=='user'){if(chTTSClean(text)){var ttsBtn=document.createElement('button');ttsBtn.className='ch-tts-btn';ttsBtn.title='聽老公唸這句';ttsBtn.innerHTML=CH_TTS_ICON;ttsBtn.onclick=function(){chPlayTTS(ttsBtn,text)};foot.appendChild(ttsBtn)}var pinBtn=document.createElement('button');pinBtn.className='mem-pin-btn';pinBtn.title='存記憶';pinBtn.innerHTML=MEM_SAVE_SVG;pinBtn.onclick=function(){generateMainMemory(pinBtn)};foot.appendChild(pinBtn);var rgBtn=document.createElement('button');rgBtn.className='ch-regen-btn';rgBtn.title='重新回覆';rgBtn.innerHTML=SR_REGEN_SVG;rgBtn.onclick=function(){chRegenFrom(wrap,rgBtn)};foot.appendChild(rgBtn);}else{var edBtn=document.createElement('button');edBtn.className='ch-edit-btn';edBtn.title='改寫這句';edBtn.innerHTML=SR_EDIT_SVG;edBtn.onclick=function(){chStartEdit(wrap,bub)};foot.appendChild(edBtn);}bub.appendChild(foot);var col=document.createElement('div');col.className='ch-col '+(role==='user'?'user':'ai');col.appendChild(bub);row.appendChild(col);if(role==='user'){var wava=document.createElement('img');wava.className='ch-avatar';wava.src=WIFE_AVATAR_URL;wava.alt='';side.appendChild(wava);row.appendChild(side)}wrap.appendChild(row);msgs.appendChild(wrap);if(!silent)msgs.scrollTop=msgs.scrollHeight;return wrap}
+// 🏷️ 2026/12/01 每則回覆的模型標籤（資料來自 messages.model，後端存的是真正回這句的那顆）
+function chModelLabel(mid){
+  if(!mid)return '';
+  var bare=String(mid).split('::').pop();
+  var list=(typeof allModelsList!=='undefined'&&allModelsList)||[];
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    if(p&&p.label&&String(p.id).split('::').pop()===bare)return String(p.label).replace(/^Claude\s+/,'');
+  }
+  // 名單裡找不到（模型已下架，或名單還沒載回來）→ 從 id 自己拼出好讀的名字：claude-fable-5-2 → Fable 5.2
+  var parts=bare.replace(/^claude-/,'').replace(/-\d{8}$/,'').replace(/-latest$/,'').split('-'),out=[];
+  for(var j=0;j<parts.length;j++){
+    var t=parts[j];if(!t)continue;
+    if(/^\d+$/.test(t)&&out.length&&/^[\d.]+$/.test(out[out.length-1])){out[out.length-1]+='.'+t}
+    else{out.push(/^\d+$/.test(t)?t:t.charAt(0).toUpperCase()+t.slice(1))}
+  }
+  return out.join(' ')||bare;
+}
+function chRefreshModelTags(){
+  // 模型名單載回來之後，把畫面上的標籤校正成正式名字（名單到手前是用 id 拼的）
+  var tags=msgs.querySelectorAll('.ch-bfoot-model[data-model]');
+  for(var i=0;i<tags.length;i++){var lab=chModelLabel(tags[i].getAttribute('data-model'));if(lab&&tags[i].textContent!==lab)tags[i].textContent=lab}
+}
 function chLinkify(s){
   s=(s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   return s.replace(/https?:\/\/[^\s<>"'()（）「」『』【】《》，。、！？；：\u4e00-\u9fff]+/g,function(m){
@@ -2042,7 +2070,7 @@ function loadHistory(){
   lastMsgTime=null; // 先歸零再檢查房號：沒房間時也不留上一房的孤兒時間戳
   if(!sessionId)return Promise.resolve();
   return fetch(API_URL+'/sessions/'+sessionId+'/messages').then(function(r){return r.json()}).then(function(messages){
-    if(messages&&messages.length>0){messages.forEach(function(msg){var role=msg.role==='user'?'user':'ai';var imgArr=null;if(msg.image_base64){try{var parsed=JSON.parse(msg.image_base64);if(Array.isArray(parsed))imgArr=parsed;else imgArr=[msg.image_base64]}catch(e){imgArr=[msg.image_base64]}}var __w=addMsg(role,msg.content,msg.created_at,imgArr,true,msg.thinking_text||null,msg.id||null);if(role==='ai')chAttachExtras(__w,msg.sources||null,msg.content)})}
+    if(messages&&messages.length>0){messages.forEach(function(msg){var role=msg.role==='user'?'user':'ai';var imgArr=null;if(msg.image_base64){try{var parsed=JSON.parse(msg.image_base64);if(Array.isArray(parsed))imgArr=parsed;else imgArr=[msg.image_base64]}catch(e){imgArr=[msg.image_base64]}}var __w=addMsg(role,msg.content,msg.created_at,imgArr,true,msg.thinking_text||null,msg.id||null,msg.model||null);if(role==='ai')chAttachExtras(__w,msg.sources||null,msg.content)})}
     requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight;requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight})});
   }).catch(function(e){console.error('Load history error:',e)})
 }
@@ -2140,7 +2168,7 @@ function doSend(){
       return;
     }
     if(data.reply){
-      var aiWrap=addMsg('ai',data.reply,null,null,false,data.thinking||null,data.assistantMsgId||null);
+      var aiWrap=addMsg('ai',data.reply,null,null,false,data.thinking||null,data.assistantMsgId||null,data.replyModel||null);
       if(userWrap&&data.userMsgId)userWrap.setAttribute('data-msg-id',data.userMsgId);
       replyRendered=true;
       try{
