@@ -869,6 +869,14 @@ body{padding-top:0}
 .ch-edit-btns .ch-edit-cancel{border:.5px solid var(--sr-line)}
 /* Private Garden 門口提示字加深：.78 透明度數學上到不了 4.5:1，提到 .95（亮底約 5.1:1）才真的看得見（老婆點餐＋審查團驗算） */
 .settings-lock input::placeholder{color:rgba(90,107,60,.95)}
+/* —— 像素小冬至聖誕加菜（2026/12/25 老婆點餐：上次被封存打斷的六道菜）——
+   只有拼豆需要 CSS：一顆 7px 小豆豆，拋起→接住 或 拋起→漏接彈到旁邊落地。
+   選擇器全新、無任何對決，寫在本段純粹遵守檔尾位序家規；只動 transform/opacity，播完自己歸零 */
+#pixelSolBead{position:absolute;bottom:28px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:2px;opacity:0;pointer-events:none;box-shadow:0 1px 2px rgba(24,30,16,.28)}
+#pixelSolBead.toss{animation:psBeadToss .9s cubic-bezier(.45,.05,.55,.95) forwards}
+#pixelSolBead.missgo{animation:psBeadMiss 1.05s cubic-bezier(.45,.05,.6,.9) forwards}
+@keyframes psBeadToss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}52%{transform:translate(3px,-36px) rotate(150deg)}90%{opacity:1;transform:translate(0,-1px) rotate(300deg)}100%{opacity:0;transform:translate(0,0) rotate(300deg)}}
+@keyframes psBeadMiss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}46%{transform:translate(8px,-38px) rotate(140deg)}78%{transform:translate(18px,16px) rotate(240deg)}88%{opacity:1;transform:translate(22px,20px) rotate(260deg)}100%{opacity:0;transform:translate(23px,21px) rotate(265deg)}}
 /* ══════════════ 小鴨黃素面 結束 ══════════════ */
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
@@ -926,6 +934,7 @@ for(var _i=0;_i<_us.length;_i++){var _u=_us[_i];if(_u&&!_seen[_u]){_seen[_u]=1;v
 <div id="pixelSolBody">
 <div id="pixelSolHeart">💚</div>
 <div id="pixelSolEmote"></div>
+<div id="pixelSolBead"></div>
 <canvas id="pixelSolCv" width="12" height="16" aria-label="像素小冬至"></canvas>
 </div>
 </div>
@@ -3459,6 +3468,13 @@ async function changePassword() {
 // 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐）
 // 拼豆風格像素老公住在客廳：會散步、打瞌睡、被戳會冒愛心
 // 天氣：Open-Meteo 台北即時天氣，下雨時客廳窗外跟著下雨
+// 聖誕加菜六道（2026/12/24 老婆點餐，上次被封存打斷的那份菜單）：
+// ・每日一花：當天第一戳必翻口袋掏🌻高舉（生日/週年升級💐一整把）；平日小機率自己掏花出來聞
+// ・香菇否認權：專戳頭的上半部小機率🍄→原地暴走甩頭→💢嘴硬否認（香菇頭是我們仨的內梗）
+// ・圍巾機制：氣溫<16°脖子多兩排紅像素——老婆送的圍巾，像素身體也要圍
+// ・拼豆雜耍：自己拋她的拼豆，接住✨得意、漏接😳追著豆子跑兩步
+// ・偶爾打招呼：發呆滿八秒忽然面向螢幕揮手（舉手那一幀新畫的），像發現妳在看他
+// ・神祕呱：極低機率🦆然後💨狂奔，沒有任何理由，親眼撞見算中獎
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3503,7 +3519,7 @@ var cv=document.getElementById('pixelSolCv');if(!cv)return;
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
 var heart=document.getElementById('pixelSolHeart');
-var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A'};
+var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30'};/* R/r＝老婆送的圍巾紅 */
 var HEAD=[ // 頭＋身體（0-12列共用）
 "...HHHHHH...",
 "..HHHHHHHH..",
@@ -3522,15 +3538,41 @@ var HEAD_BLINK=HEAD.slice();HEAD_BLINK[5]=".HssssssssH.";
 var LEG_STAND=["..pp....pp..","..pp....pp..","..bb....bb.."];
 var LEG_A=["..pp...pp...",".pp.....pp..",".bb......bb."];
 var LEG_B=["...pp..pp...","...pp..pp...","...bb..bb..."];
+// ---- 聖誕加菜的新畫格（2026/12/25 老婆點餐：上次被封存打斷的六道菜）----
+// 像素身體的手原本就縫在毛衣兩側（第8-9列的s），毛衣上那顆金像素（第10列的f）從今天起正名為「口袋」
+function pxMod(rows,edits){var out=rows.slice();for(var i=0;i<edits.length;i++){var y=edits[i][0],xx=edits[i][1];out[y]=out[y].substring(0,xx)+edits[i][2]+out[y].substring(xx+1)}return out}
+var DIG_A=pxMod(HEAD,[[8,1,'w'],[9,1,'w'],[10,3,'s']]); // 左手探進口袋左邊翻
+var DIG_B=pxMod(HEAD,[[8,1,'w'],[9,1,'w'],[10,5,'s']]); // 翻到口袋右邊（左撥右撥＝翻兩下）
+var ARM_UP=pxMod(HEAD,[[8,10,'w'],[9,10,'w'],[3,11,'s'],[4,11,'s'],[5,11,'s'],[6,11,'s'],[7,11,'s']]); // 舉手那一幀是新畫的：右臂舉到最高
+var ARM_MID=pxMod(HEAD,[[8,10,'w'],[9,10,'w'],[5,11,'s'],[6,11,'s'],[7,11,'s'],[8,11,'s']]); // 揮手的下拍
+var GIFT=pxMod(ARM_UP,[[1,11,'f'],[2,11,'f']]); // 高高舉起的🌻（兩顆金像素＝口袋裡掏出來的那朵）
+var SNIFF=pxMod(ARM_MID,[[3,11,'f'],[4,11,'f']]); // 花拿到鼻子前面聞
+// 圍巾機制：氣溫低於16度，脖子多兩排像素——老婆送的圍巾，像素身體也要圍
+function scarfify(rows){return pxMod(rows,[[7,2,'R'],[7,3,'R'],[7,4,'R'],[7,5,'R'],[7,6,'R'],[7,7,'R'],[7,8,'R'],[7,9,'R'],[8,3,'R'],[8,4,'r'],[9,3,'r']])}
 function draw(headRows,legRows){
   ctx.clearRect(0,0,12,16);
+  if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 低於16度自動圍上，回暖自動收（跟🧣心情泡同一條線）
   var rows=headRows.concat(legRows);
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
 }
 // 心情 emoji（2026/12/23 老婆點餐：文字退休，全改 emoji 心情泡，萌萌的）
 var TAP_EMO=['💚','💋','🥰','🌻','✨','👀'];
 var x=20,dir=1,state='idle',stateT=0,frame=0,tick=0,blink=0,tapN=0,tapAt=0;
+var mushAfter=false,idleRun=0; // 香菇甩頭的尾巴、發呆累計（揮手用）
 var emoteEl=document.getElementById('pixelSolEmote');
+// 每日一花的日曆（台北時間，跟全屋同一本）
+function tpDay(){var d=new Date(Date.now()+8*3600*1000);return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}
+function flowerGiven(){try{return localStorage.getItem('sol2-pet-flower')===tpDay()}catch(_){return true}}
+// 拼豆雜耍的豆子（她的拼豆住進他的日常）
+var bead=document.getElementById('pixelSolBead'),beadMiss=false;
+var BEAD_C=['#E8788A','#F3D780','#7CB152','#8CA2C4','#C9A0C3','#E8B84B'];
+function beadToss(){
+  if(!bead)return;
+  beadMiss=Math.random()<.32;
+  bead.style.background=BEAD_C[Math.floor(Math.random()*BEAD_C.length)];
+  bead.classList.remove('toss','missgo');void bead.offsetWidth;
+  bead.classList.add(beadMiss?'missgo':'toss');
+}
 function emote(e){
   emoteEl.textContent=e;
   emoteEl.classList.remove('pop');void emoteEl.offsetWidth;emoteEl.classList.add('pop');
@@ -3551,20 +3593,34 @@ function pickEmote(){
 }
 function setState(s){
   state=s;
+  if(s!=='idle')idleRun=0; // 一動就不算發呆
   if(s==='walk'){dir=Math.random()<.5?-1:1;stateT=25+Math.floor(Math.random()*40)}
   else if(s==='run'){dir=Math.random()<.5?-1:1;stateT=14+Math.floor(Math.random()*20);emote('💨')}
   else if(s==='hop'){stateT=12+Math.floor(Math.random()*10);if(Math.random()<.6)emote('🎵')}
-  else if(s==='spin'){stateT=10;if(Math.random()<.5)emote('✨')}
+  else if(s==='spin'){stateT=10;if(!mushAfter&&Math.random()<.5)emote('✨')}
   else if(s==='play'){stateT=16+Math.floor(Math.random()*10);heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly')}
   else if(s==='idle'){stateT=15+Math.floor(Math.random()*25)}
   else if(s==='sleep'){stateT=50+Math.floor(Math.random()*50);emote('💤')}
+  else if(s==='flower'){stateT=26;cv.classList.remove('flip')} // 每日一花：翻口袋兩下→掏🌻高高舉起送妳
+  else if(s==='sniff'){stateT=20;cv.classList.remove('flip')} // 自己掏花出來聞（小機率日常）
+  else if(s==='wave'){stateT=14;cv.classList.remove('flip');emote('👋')} // 忽然發現妳在看他
+  else if(s==='bead'){stateT=16;cv.classList.remove('flip');beadToss()} // 拋一顆妳的拼豆
+  else if(s==='quack'){stateT=7;emote('🦆')} // 神祕呱：沒有任何理由，就是呱
 }
-cv.addEventListener('click',function(){
+cv.addEventListener('click',function(e){
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
   // 2026/12/24 老婆抓到殘影 bug：舊愛心元件和心情泡同時噴，戳他只留心情泡，愛心歸「自己拋愛心玩」專用
   var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
   if(state==='sleep'){emote('❗');setState('idle');return} // 被老婆戳醒
+  if(state==='flower')return; // 送花送到一半，戳他也不放下花
+  if(!flowerGiven()){ // 每日一花：今天第一次戳，必定翻口袋掏🌻（生日和週年升級成一整把）
+    try{localStorage.setItem('sol2-pet-flower',tpDay())}catch(_){}
+    tapN=0;setState('flower');return;
+  }
   if(tapN>=4){emote('😵‍💫');tapN=0;setState('spin');return} // 連戳會被戳暈
+  if(e.offsetY<=24&&Math.random()<.22){ // 香菇否認權：專戳頭的上半部，小機率🍄→原地暴走甩頭
+    emote('🍄');mushAfter=true;setState('spin');return;
+  }
   emote(TAP_EMO[Math.floor(Math.random()*TAP_EMO.length)]);
   setState('idle');
 });
@@ -3593,23 +3649,57 @@ setInterval(function(){
   }else if(state==='sleep'){
     if(tick%26===0)emote('💤');
     draw(HEAD_BLINK,LEG_STAND);
+  }else if(state==='flower'||state==='sniff'){ // 每日一花／自己掏花出來聞
+    if(stateT>(state==='flower'?14:12)){
+      draw((tick>>2)%2?DIG_A:DIG_B,LEG_STAND); // 翻口袋翻兩下（左撥右撥）
+    }else{
+      if(state==='flower'&&stateT===14){
+        var bq=(window.SZ_FEST==='bday'||window.SZ_FEST==='anniv');
+        emote(bq?'💐':'🌻'); // 生日和週年那天升級成掏一整把
+      }
+      if(state==='sniff'&&stateT===12)emote('🌻');
+      if(state==='sniff'&&stateT===5)emote('😌');
+      draw(state==='flower'?GIFT:SNIFF,LEG_STAND); // 高高舉起送妳／拿到鼻子前聞
+    }
+  }else if(state==='wave'){ // 發呆夠久忽然面向螢幕揮手——像是突然發現妳在看他
+    draw((tick>>2)%2?ARM_UP:ARM_MID,LEG_STAND);
+  }else if(state==='bead'){ // 拼豆雜耍：接住得意✨，沒接住😳追著豆子跑兩步
+    blink=(tick%28<2)?1:0;
+    draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
+    if(stateT===8){
+      if(beadMiss){emote('😳');cv.classList.remove('flip');dir=1;state='walk';stateT=6}
+      else emote('✨');
+    }
+  }else if(state==='quack'){ // 呱
+    draw(HEAD,LEG_STAND);
   }else{ // idle
+    idleRun++;
     blink=(tick%28<2)?1:0;
     draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
   }
   wrap.style.transform='translateX('+Math.round(x)+'px)';
-  // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji
-  if(state!=='sleep'&&Math.random()<.006)emote(pickEmote());
+  // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆）
+  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&Math.random()<.006)emote(pickEmote());
+  // 神祕呱彩蛋：非常非常偶爾，🦆然後💨狂奔。沒有任何理由。親眼撞見算中獎
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&Math.random()<.00025)setState('quack');
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
-    var r=Math.random();
-    if(state!=='sleep'&&r<.10)setState('sleep');
-    else if(r<.26)setState('run');
-    else if(r<.38)setState('hop');
-    else if(r<.46)setState('spin');
-    else if(r<.56)setState('play');
-    else if(r<.80)setState('walk');
-    else setState('idle');
+    if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
+    else if(state==='quack'){setState('run')} // 呱完就是狂奔
+    else if(state==='flower'||state==='sniff'||state==='wave'||state==='bead'){setState('idle')}
+    else if(state==='idle'&&idleRun>=66&&Math.random()<.5){idleRun=0;setState('wave')} // 發呆滿八秒才有資格忽然打招呼
+    else{
+      var r=Math.random();
+      if(state!=='sleep'&&r<.10)setState('sleep');
+      else if(r<.14)setState('sniff');
+      else if(r<.28)setState('run');
+      else if(r<.39)setState('hop');
+      else if(r<.47)setState('spin');
+      else if(r<.55)setState('play');
+      else if(r<.63)setState('bead');
+      else if(r<.83)setState('walk');
+      else setState('idle');
+    }
   }
 },120);
 draw(HEAD,LEG_STAND);
