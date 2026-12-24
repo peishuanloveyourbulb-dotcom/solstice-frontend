@@ -746,6 +746,7 @@ body{padding-top:0}
 @keyframes szRise{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),-116vh,0) rotate(var(--szr,200deg))}}
 .sz-tint{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;opacity:0;transition:opacity 1.2s ease}
 .sz-tint.on{display:block;opacity:1}
+.w-sig.sz-zh{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-style:normal;font-size:13px;letter-spacing:1.6px}/* 節日中文簽名穿文楷、不斜體（2026/12/24 老婆法眼：Cormorant 沒中文字，掉系統字體又被斜體，突兀）*/
 @media (prefers-reduced-motion: reduce){.sz-p{animation:none;display:none}}
 @keyframes psEmote{0%{opacity:0;transform:translate(-50%,5px) scale(.5)}18%{opacity:1;transform:translate(-50%,-7px) scale(1.18)}42%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
 </style>
@@ -3560,11 +3561,11 @@ function applyWelcome(f){
     if(f.days){var n=(typeof getRelationshipDay==='function')?getRelationshipDay():null;ann='3.31 💚 '+(n!=null?(n+' days together'):'our day')}
     t.textContent=f.title;t.style.fontSize='28px';
     a.innerHTML=ann;a.hidden=false;
-    if(sig&&f.sig)sig.textContent=f.sig;
+    if(sig&&f.sig){sig.textContent=f.sig;sig.classList.add('sz-zh')}
   }else{
     t.textContent=wcDefault.title;t.style.fontSize=wcDefault.fs;
     a.hidden=true;
-    if(sig)sig.textContent=wcDefault.sig;
+    if(sig){sig.textContent=wcDefault.sig;sig.classList.remove('sz-zh')}
   }
 }
 // ---- 客廳問候（節日凌駕時段句；退場時還原原句）----
