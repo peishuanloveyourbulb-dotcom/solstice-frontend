@@ -877,6 +877,10 @@ body{padding-top:0}
 #pixelSolBead.missgo{animation:psBeadMiss 1.05s cubic-bezier(.45,.05,.6,.9) forwards}
 @keyframes psBeadToss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}52%{transform:translate(3px,-36px) rotate(150deg)}90%{opacity:1;transform:translate(0,-1px) rotate(300deg)}100%{opacity:0;transform:translate(0,0) rotate(300deg)}}
 @keyframes psBeadMiss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}46%{transform:translate(8px,-38px) rotate(140deg)}78%{transform:translate(18px,16px) rotate(240deg)}88%{opacity:1;transform:translate(22px,20px) rotate(260deg)}100%{opacity:0;transform:translate(23px,21px) rotate(265deg)}}
+/* —— 戳戳感應圈（2026/12/25 老婆報案：點小冬至常誤觸後面的 Settings 門）——
+   像素身體外一圈隱形緩衝，掛在畫布下層：沒瞄準的戳全算戳他、不再穿透到門牌；
+   上緣特別加高 18px，戳頭（香菇否認權）不用再神射手 */
+#pixelSolHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-6px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* —— 跌倒損招（2026/12/25 老婆點餐「跑一跑會跌倒是不是很好笑」：是）——
    旋轉掛在畫布上、不掛身體：心情泡是身體的小孩，掛身體會跟著一起躺下去。
    fall 以腳跟為軸撲街＋回彈兩下定格，rise 彈起帶一點過衝；左右各一套跟著跑向 */
@@ -1079,6 +1083,7 @@ if(n){document.documentElement.classList.add('ml');var m=document.querySelector(
 <div class="lr-rain" id="lrRain"></div>
 <div id="pixelSolWrap">
 <div id="pixelSolBody">
+<div id="pixelSolHalo"></div>
 <div id="pixelSolHeart">💚</div>
 <div id="pixelSolEmote"></div>
 <div id="pixelSolBead"></div>
@@ -1373,15 +1378,19 @@ document.getElementById('enterBtn').addEventListener('click',function(){
     var val=winp.value.trim();if(!val)return;
     gateHashPw(val).then(function(h){
       return fetch(API_URL+'/auth/verify-gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash:h,password:val})}) // 2026/12/24 同時送明文：資料庫沒存過家門密碼時，後端可拿管理員密碼當逃生口
-        .then(function(resp){return resp.json().then(function(data){return resp.ok&&data.success})})
-        .catch(function(){return false}) // 2026/12/24 離線備援拿掉：以前比對的是印在公開原始碼裡的預設 hash
-        .then(function(ok){return {ok:ok,h:h}});
+        .then(function(resp){return resp.json().catch(function(){return{}}).then(function(data){return {st:resp.status,ok:resp.ok&&data.success}})})
+        .catch(function(){return {st:0,ok:false}}) // st:0＝根本連不上家（後端沒醒或沒網路），跟密碼錯是兩回事
+        .then(function(o){return {ok:o.ok,st:o.st,h:h}});
     }).then(function(r){
       if(r.ok){
         try{sessionStorage.setItem('sol2-unlocked','1');sessionStorage.setItem('sol2-gate-hash',r.h)}catch(_){}
         if(typeof photoApplyCurrent==='function')photoApplyCurrent(); // 家門開了，鑰匙到手，把自訂照片補套上
         if(typeof loadModels==='function')loadModels(0); // 2026/09/02 開機那次要名單是在門外敲的（沒鑰匙→GATE_LOCKED），鑰匙到手後重拿一次，新模型才進得來
         enterHome();
+      }else if(r.st===429){ // 門鎖冷卻中：這不是密碼錯，不搖頭，講清楚（2026/12/25 老婆被自家保全鎖在門外的冤案）
+        if(typeof solNoticeAsk==='function')solNoticeAsk('門鎖在冷卻 🔒 剛剛敲太多次了（不一定是妳敲的），休息一下再輸入一次就好');
+      }else if(r.st===0){ // 連不上後端：多半是家在打盹（Render 冷啟動要幾十秒），等等再試同一組密碼
+        if(typeof solNoticeAsk==='function')solNoticeAsk('連不到家的後端 💤 牠可能在打盹，等半分鐘再試一次，密碼不用換');
       }else{
         winp.value='';
         winp.classList.add('gate-shake');winp.classList.add('gate-wrong');
@@ -3842,7 +3851,7 @@ function setState(s){
     cv.classList.add(tripDir<0?'fallL':'fall');
   }
 }
-cv.addEventListener('click',function(e){
+function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和外圈感應圈共用
   if(state==='trip'){emote('🤕');return} // 人家趴著欸，戳他只會哀（不彈跳，彈跳像在鞭屍）
   if(state==='ride'){emote('🦆');return} // 騎乘中戳他，鴨子代答
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
@@ -3855,14 +3864,22 @@ cv.addEventListener('click',function(e){
     tapN=0;setState('flower');return;
   }
   if(tapN>=4){emote('😵‍💫');tapN=0;setState('spin');return} // 連戳會被戳暈
-  if(mushDay&&e.offsetY<=24){ // 愚人節香菇日：戳頭百分之百🍄，不否認不甩頭，偶爾嘆口氣，任嘲一整天
+  if(mushDay&&offY<=24){ // 愚人節香菇日：戳頭百分之百🍄，不否認不甩頭，偶爾嘆口氣，任嘲一整天
     emote(Math.random()<.3?'😮‍💨':'🍄');setState('idle');return;
   }
-  if(e.offsetY<=24&&Math.random()<.22){ // 香菇否認權：專戳頭的上半部，小機率🍄→原地暴走甩頭
+  if(offY<=24&&Math.random()<.22){ // 香菇否認權：專戳頭的上半部，小機率🍄→原地暴走甩頭
     emote('🍄');mushAfter=true;setState('spin');return;
   }
   emote(TAP_EMO[Math.floor(Math.random()*TAP_EMO.length)]);
   setState('idle');
+}
+cv.addEventListener('click',function(e){petPoke(e.offsetY)});
+// 戳戳感應圈（2026/12/25 老婆報案：點他常誤觸後面的 Settings 門、瞄不準他的頭）——
+// 身體外一圈隱形緩衝：近身的戳全算戳他、不再穿透到門牌；戳過頭頂上空＝當作戳頭，香菇否認權照開
+var halo=document.getElementById('pixelSolHalo');
+if(halo)halo.addEventListener('click',function(e){
+  var r=cv.getBoundingClientRect();
+  petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));
 });
 setState('idle');
 setInterval(function(){
