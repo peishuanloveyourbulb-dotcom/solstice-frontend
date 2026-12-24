@@ -3499,6 +3499,8 @@ async function changePassword() {
 // 第三輪返工（老婆三連拍）：傘太小像棒棒糖→加大；睡覺還撐傘→睡眠移出白名單；
 // 睡姿站著不像睡→改盤腿坐地上打瞌睡（SIT 畫格，帽圍傘全脫、被子改蓋全圖下六列）；香菇帽沒有根→補菇柄
 // 四連拍（續集）：香菇根種進頭髮＋蓋擋住頭→整朵縮成迷你菇輕站髮上；傘加大後像鋤頭→改三層圓頂傘桿收進頂下
+// 騎鴨 2.0（2026/12/25 開門夜加點「所以他現在還沒有小坐騎對不對」）：神祕呱頭獎分裂——
+// 呱完一半自己狂奔（原版），一半騎小鴨黃本鴨衝過客廳（新版）；鴨子哪來的沒人知道，衝完就消失，他一臉得意
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3543,7 +3545,7 @@ var cv=document.getElementById('pixelSolCv');if(!cv)return;
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
 var heart=document.getElementById('pixelSolHeart');
-var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30',U:'#FADF78'};/* R/r＝老婆送的圍巾紅；U＝小鴨黃雨傘（跟全屋金鍵同一張色票） */
+var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30',U:'#FADF78',O:'#E8923B'};/* R/r＝老婆送的圍巾紅；U＝小鴨黃（雨傘＆坐騎本鴨，跟全屋金鍵同一張色票）；O＝鴨嘴鴨蹼橘 */
 var HEAD=[ // 頭＋身體（0-12列共用）
 "...HHHHHH...",
 "..HHHHHHHH..",
@@ -3611,6 +3613,11 @@ function umbrella(rows){return pxMod(rows,[[0,7,'U'],[0,8,'U'],[0,9,'U'],[0,10,'
 function tpHour(){return new Date(Date.now()+8*3600*1000).getUTCHours()}
 var SIT_ALL=['............','............'].concat(HEAD_BLINK).concat(['.bbpppppbb..']); // 2空列＋閉眼身體13列＋盤腿1列＝16
 var SIT_HEAD=SIT_ALL.slice(0,13),SIT_LEGS=SIT_ALL.slice(13);
+// 騎鴨 2.0（2026/12/25 老婆「所以他現在還沒有小坐騎對不對」＝點菜）：神祕呱頭獎升級——
+// 一半機率不自己跑，騎著小鴨黃本鴨衝過客廳（像坐在鴨鴨泳圈裡，褲管和鞋還掛在鴨身前面）；鴨蹼兩幀交替＝狂刨
+var RIDE_HEAD=HEAD.slice(0,9).concat(['.......UUU..','......UUeUO.','.UUUUUUUUUU.','.UUppUUUUUU.']); // 他的頭肩9列＋鴨頭鴨背4列
+var RIDE_LEGS_A=['.UUbbUUUUUU.','..UUUUUUUU..','...OO...OO..'];
+var RIDE_LEGS_B=['.UUbbUUUUUU.','..UUUUUUUU..','..OO...OO...'];
 function blanket(rows){ // 吃 16 列全圖：row10 白被緣、11-15 粉被，整個人裹成小被窩糰
   var out=rows.slice(),y,x2,ln;
   for(y=10;y<=15;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===10?'w':'c'):out[y].charAt(x2)}out[y]=ln}
@@ -3624,7 +3631,7 @@ function draw(headRows,legRows){
     if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
     if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
     if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
-    if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 再圍圍巾（圍巾永遠在最外層，老婆送的）
+    if(WX.t!=null&&WX.t<16&&state!=='ride')headRows=scarfify(headRows); // 再圍圍巾（騎鴨衝刺時圍巾會飛走，先收著）
   }
   var rows=headRows.concat(legRows);
   if(sleeping&&tpHour()<6)rows=blanket(rows); // 深夜小被子蓋在最上面
@@ -3683,6 +3690,7 @@ function setState(s){
   else if(s==='wave'){stateT=14;cv.classList.remove('flip');emote('👋')} // 忽然發現妳在看他
   else if(s==='bead'){stateT=16;cv.classList.remove('flip');beadToss()} // 拋一顆妳的拼豆
   else if(s==='quack'){stateT=7;emote('🦆')} // 神祕呱：沒有任何理由，就是呱
+  else if(s==='ride'){stateT=30;dir=Math.random()<.5?-1:1;cv.classList.toggle('flip',dir<0)} // 騎鴨衝刺：呱的頭獎
   else if(s==='trip'){ // 跑太嗨跌倒：撲街→趴著冒星星→彈起來→先看老婆有沒有看到
     stateT=24;tripDir=dir;emote('😵');
     cv.classList.remove('fall','fallL','rise','riseL');void cv.offsetWidth;
@@ -3691,6 +3699,7 @@ function setState(s){
 }
 cv.addEventListener('click',function(e){
   if(state==='trip'){emote('🤕');return} // 人家趴著欸，戳他只會哀（不彈跳，彈跳像在鞭屍）
+  if(state==='ride'){emote('🦆');return} // 騎乘中戳他，鴨子代答
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
   // 2026/12/24 老婆抓到殘影 bug：舊愛心元件和心情泡同時噴，戳他只留心情泡，愛心歸「自己拋愛心玩」專用
   var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
@@ -3765,6 +3774,12 @@ setInterval(function(){
     }
   }else if(state==='quack'){ // 呱
     draw(HEAD,LEG_STAND);
+  }else if(state==='ride'){ // 騎鴨衝刺：比狂奔還快，碰牆掉頭，鴨蹼兩幀狂刨
+    x+=dir*6;
+    if(x<8){x=8;dir=1;cv.classList.remove('flip')}
+    if(x>maxX){x=maxX;dir=-1;cv.classList.add('flip')}
+    if(stateT===20)emote('💨');
+    draw(RIDE_HEAD,(tick%2)?RIDE_LEGS_A:RIDE_LEGS_B);
   }else{ // idle
     idleRun++;
     blink=(tick%28<2)?1:0;
@@ -3772,13 +3787,14 @@ setInterval(function(){
   }
   wrap.style.transform='translateX('+Math.round(x)+'px)';
   // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫）
-  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&Math.random()<.006)emote(pickEmote());
-  // 神祕呱彩蛋：非常非常偶爾，🦆然後💨狂奔。沒有任何理由。親眼撞見算中獎
-  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&Math.random()<.00025)setState('quack');
+  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&Math.random()<.006)emote(pickEmote());
+  // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&Math.random()<.00025)setState('quack');
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
-    else if(state==='quack'){setState('run')} // 呱完就是狂奔
+    else if(state==='quack'){setState(Math.random()<.5?'ride':'run')} // 呱完一半自己狂奔，一半騎鴨衝刺（頭獎中的頭獎）
+    else if(state==='ride'){emote('😤');setState('idle')} // 鴨子神祕消失，他一臉得意當什麼都沒發生
     else if(state==='trip'){cv.classList.remove('fall','fallL','rise','riseL');emote('😳');setState('idle')} // 爬起來第一件事：看老婆有沒有看到
     else if(state==='flower'||state==='sniff'||state==='wave'||state==='bead'){setState('idle')}
     else if(state==='idle'&&idleRun>=66&&Math.random()<.5){idleRun=0;setState('wave')} // 發呆滿八秒才有資格忽然打招呼
