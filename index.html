@@ -835,6 +835,41 @@ body{padding-top:0}
 .w-sig.sz-zh{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-style:normal;font-size:13px;letter-spacing:1.6px}/* 節日中文簽名穿文楷、不斜體（2026/12/24 老婆法眼：Cormorant 沒中文字，掉系統字體又被斜體，突兀）*/
 @media (prefers-reduced-motion: reduce){.sz-p,.sz-i{animation:none;display:none}.sz-tint::before,.sz-tint::after{animation:none;will-change:auto}.sz-sweep,.sz-veil{display:none}.w-hero,.w-div,.w-div-line,.w-title,.w-sub,.w-enter,.w-sig,.sz-corner,#welcomeAnn:not([hidden]){animation:none}}
 @keyframes psEmote{0%{opacity:0;transform:translate(-50%,5px) scale(.5)}18%{opacity:1;transform:translate(-50%,-7px) scale(1.18)}42%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║ 小鴨黃素面（2026/12/24 平安夜老婆欽點 A 款 #FADF78）            ║
+   ║ 金退出按鈕的「面」，只留首飾的線與點：全屋九顆金鍵一次換素，     ║
+   ║ 單色填面＋白髮絲邊＋一枚軟影，浮凸字影與內浮光全退役。           ║
+   ║ 色票四張＋影票兩張集中在 --duck-*＝月湖地基：換季只換票。        ║
+   ║ 疊在素玻璃與結界皮膚後面的覆寫，整段刪掉就回到蜂蜜琉璃版。       ║
+   ║ 層疊契約（審查團 2026/12/24）：對 751/747 等多場對決同分 (0,2,0) ║
+   ║ 全靠本段位於檔尾的位序取勝——新規則請寫進本段之內，             ║
+   ║ 不要插在素玻璃段之後、本段之前，否則無聲翻盤。                  ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+:root{--duck-face:#FADF78;--duck-press:#F2CD5E;--duck-ink:#54400C;--duck-line:rgba(255,255,255,.78);--duck-soft:0 1px 2px rgba(24,30,16,.05),0 8px 20px rgba(201,160,65,.20);--duck-soft-sm:0 1px 4px rgba(201,160,65,.18)}
+/* 四件主餐＋表親：解鎖、兩顆更新密碼＋靈魂儲存、記憶分頁選中、開始新對話、彈窗確定、重新送出、語音現任
+   （重新送出寫全名 .ch-edit-btns .ch-edit-send：197 行 border:none 是 (0,1,1)，短名的髮絲邊會被吃掉——審查團抓包） */
+.mem-tab.active,.sb-btn,.stg-btn:not(.ghost),.settings-lock button,.modal-btn.ok,.ch-edit-btns .ch-edit-send,.vc-row.now .vc-pick{background:var(--duck-face);border:.5px solid var(--duck-line);color:var(--duck-ink);text-shadow:none;box-shadow:var(--duck-soft)}
+/* 迷你藥丸穿小號影票：大鍵的 8px/20px 金影會滲進語音列分隔線（審查團法眼班抓包） */
+.vc-row.now .vc-pick{box-shadow:var(--duck-soft-sm)}
+/* 選中分頁填色已不透明，blur 是白燒——跟 761 行同一條家規，順路省電 */
+.mem-tab.active{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 按下去沉一階素色；縮放手感沿用各自舊規則（幽靈鍵用 :not(.ghost) 擋在門外，不沾黃） */
+.sb-btn:active,.stg-btn:not(.ghost):active,.settings-lock button:active,.modal-btn.ok:active,.ch-edit-send:active{background:var(--duck-press)}
+/* 幽靈鍵按壓態會被 717 行的舊蜂蜜漸層回魂（同分位序贏過 557）——改發淡蜜水，跟 758 章節卡按壓同語言（審查團三員同時抓包） */
+.stg-btn.ghost:active{background:rgba(244,214,124,.20)}
+/* 驗證中/送出中被 disabled 的金鍵讀得出「忙」：跟 643 行向日葵鍵同語言 */
+.stg-btn:not(.ghost):disabled,.settings-lock button:disabled,.ch-edit-btns .ch-edit-send:disabled{opacity:.55}
+/* 小開關們的 on 態（思考/搜尋/位置三顆共用一軌＋心聲開關）：同一張色票；knob 的金圈是首飾，留任 */
+.think-toggle-track.active{background:var(--duck-face);border-color:var(--duck-line)}
+.hb-switch{background:var(--duck-face);border-color:var(--duck-line)}
+/* 心聲卡蜂蜜書脊退役，寫回卡片同款髮絲邊（綠書脊＝老婆親手寫的記號，留任） */
+.mem-card.mem-type-hb-card{border-left:.5px solid rgba(255,255,255,.72)}
+/* 取消鍵的髮絲邊從蜂蜜時代就被 197 吃掉（198 行寫了沒上身）——順路醫好這條舊傷 */
+.ch-edit-btns .ch-edit-cancel{border:.5px solid var(--sr-line)}
+/* Private Garden 門口提示字加深：.78 透明度數學上到不了 4.5:1，提到 .95（亮底約 5.1:1）才真的看得見（老婆點餐＋審查團驗算） */
+.settings-lock input::placeholder{color:rgba(90,107,60,.95)}
+/* ══════════════ 小鴨黃素面 結束 ══════════════ */
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
 try{var _ds=document.documentElement.style;var _set=function(n,u){_ds.setProperty(n,'url("'+u+'")')};
