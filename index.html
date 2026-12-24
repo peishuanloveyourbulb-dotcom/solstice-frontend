@@ -764,7 +764,7 @@ body{padding-top:0}
 /* ══════════════ 素玻璃 結束 ══════════════ */
 
 /* ══ 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐：哇塞功能 A＋E）══ */
-.lr-weather{margin-top:9px;display:none;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.1em;color:#FDFCF5;text-shadow:0 1px 9px rgba(24,30,16,.55),0 0 2px rgba(24,30,16,.34);font-family:'LXGW WenKai TC','Noto Serif TC',serif;padding:0 2px;width:fit-content;opacity:.96}/* 2026/12/24 老婆抓包：白藥丸貼在照片上太突兀——改成跟問候語同款「寫在照片上」的字 */
+.lr-weather{margin-top:9px;display:none;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.1em;line-height:1.55;color:#FDFCF5;text-shadow:0 1px 9px rgba(24,30,16,.55),0 0 2px rgba(24,30,16,.34);font-family:'LXGW WenKai TC','Noto Serif TC',serif;padding:0 2px;width:fit-content;max-width:calc(100vw - 92px);opacity:.96}/* max-width 幫右上角的返回/月亮鍵留位子，字再長也改行不躲鍵後（2026/12/26 老婆紅圈報案） *//* 2026/12/24 老婆抓包：白藥丸貼在照片上太突兀——改成跟問候語同款「寫在照片上」的字 */
 .lr-weather.on{display:inline-flex}
 .lr-rain{position:fixed;inset:0;pointer-events:none;z-index:9;display:none;opacity:.26;background-image:repeating-linear-gradient(112deg,rgba(140,162,196,0) 0 9px,rgba(140,162,196,.5) 9px 10px,rgba(140,162,196,0) 10px 27px);animation:lrRainFall .75s linear infinite}
 .lr-rain.on{display:block}
@@ -3691,7 +3691,7 @@ function wxPhrase(c,t){
   if(c==null)return'';
   if(c>=95)return'打雷天，我在家陪妳';
   if(wxRaining(c))return'外面在下雨，出門帶傘';
-  if(wxDrizzle(c))return'氣象台說有毛毛雨，介於有跟沒有之間';
+  if(wxDrizzle(c))return'毛毛雨，介於有跟沒有之間'; // 2026/12/26 凌晨老婆紅圈：原句「氣象台說有毛毛雨…」太長躲到月亮鍵後面，瘦身保住punchline
   if((c>=71&&c<=77)||c===85||c===86)return'外面在下雪？！';
   if(c>=45&&c<=48)return'起霧了，慢慢走';
   if(c===3)return'雲蓋了厚被子';
