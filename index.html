@@ -720,6 +720,49 @@ body{padding-top:0}
 .stg-inp:focus,.soul-ta:focus{box-shadow:inset 0 1px 2px rgba(61,79,36,.06),0 0 0 3.5px rgba(242,210,118,.26)}
 /* ══════════════ C＋ 浮籤・第二批 結束 ══════════════ */
 
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║ 素玻璃（2026/12/24 平安夜老婆欽點）— 聊天室・記憶庫・抽屜・設定頁 ║
+   ║ 三原則：一種奶玻璃材質（單色不漸層）＋一條白髮絲線＋一枚軟影；   ║
+   ║ 金降級成首飾：active 分頁、香檳按鈕、小圓點、向日葵。           ║
+   ║ 疊在 C＋ 皮膚後面的覆寫，整段刪掉就回到冬釀金琉璃版。           ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+/* ── 聊天室氣泡：單色奶玻璃，收掉漸層填色＋漸層光邊＋頂緣白光線 ── */
+.ch-bub.ai,.ch-bub.user{border:.5px solid rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(24,30,16,.04),0 10px 26px rgba(24,30,16,.10)}
+.ch-bub.ai{background:rgba(243,248,233,.95)}
+.ch-bub.user{background:rgba(253,247,231,.95)}
+.ch-bub.ai::before,.ch-bub.user::before{content:none}
+/* 浮籤：同一塊奶玻璃；近不透明的小籤收掉滾動中的毛玻璃（體質包順路省電） */
+.ch-bub .ch-bfoot,.ch-bub.user .ch-bfoot{background:rgba(255,253,246,.88);border:.5px solid rgba(255,255,255,.72);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 6px rgba(24,30,16,.07),0 6px 16px rgba(24,30,16,.08)}
+/* 標題框・輸入框：奶玻璃＋白髮絲線（不滾動，保留原 blur） */
+.ch-header,.mem-header,.ch-inp,.mem-inp{background:rgba(255,253,246,.90);border:.5px solid rgba(255,255,255,.62);box-shadow:0 4px 14px rgba(24,30,16,.09),0 16px 40px rgba(24,30,16,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+/* 打字時也穿素玻璃：蜂蜜對焦圈保留，但不換回琉璃版的深影（審查團抓包：C＋ 623 特異度同分，靠後位序贏回來） */
+.ch-inp:focus-within,.mem-inp:focus-within{border-color:rgba(255,255,255,.62);box-shadow:0 0 0 3.5px rgba(242,210,118,.26),0 4px 14px rgba(24,30,16,.09),0 16px 40px rgba(24,30,16,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+/* 小圓鍵：素面白玻璃（圖片鍵與模型膠囊維持試穿照原樣——她點頭的照片就是合約，審查團抓包） */
+.ch-header .back-home,.ch-header .ch-menu,.mem-back{background:rgba(255,255,255,.82);border:.5px solid rgba(255,255,255,.8);box-shadow:0 1px 3px rgba(24,30,16,.09)}
+/* ── 記憶庫：素面奶紙卡，書脊改純色 ── */
+.mem-card,.mem-card:has(.mem-model),.mem-type-manual-card,.mem-type-hb-card,.mem-pinned-card,.mem-pinned-card.mem-type-manual-card{background:rgba(255,253,246,.94);border:.5px solid rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(24,30,16,.04),0 12px 30px rgba(24,30,16,.10)}
+.mem-card::after{content:none}
+/* 書脊與金圈都寫成雙類（0,2,0）：上面那串複合選擇器同分，靠後位序才壓得回來（審查團抓包：:has 陷阱） */
+.mem-card.mem-type-manual-card{border-left:2.5px solid rgba(107,127,73,.55)}
+.mem-card.mem-type-hb-card{border-left:2.5px solid rgba(224,177,74,.7)}
+.mem-card.mem-pinned-card{box-shadow:0 0 0 2.5px rgba(240,204,106,.35),0 12px 30px rgba(24,30,16,.10)}
+.mem-card .mem-top,.mem-card:has(.mem-model) .mem-top{background:rgba(255,253,246,.88);border:.5px solid rgba(255,255,255,.72);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 6px rgba(24,30,16,.07),0 6px 16px rgba(24,30,16,.08)}
+.mem-tab{background:rgba(255,253,246,.88);border:.5px solid rgba(255,255,255,.66);box-shadow:0 3px 10px rgba(24,30,16,.08),0 10px 24px rgba(24,30,16,.09)}
+.mem-tab.active{background:linear-gradient(170deg,#F7E7B2 0%,#EFCB6B 55%,#E0B14A 100%);color:#54400C;border:.5px solid rgba(255,255,255,.78);box-shadow:0 2px 10px rgba(201,160,65,.28),inset 0 1px 0 rgba(255,255,255,.65);text-shadow:0 1px 0 rgba(255,255,255,.38)}
+/* ── Our Story 抽屜：素玻璃簾＋素面章節卡 ── */
+.sidebar{background:rgba(255,253,246,.92);border:.5px solid rgba(255,255,255,.6);border-bottom:none;box-shadow:0 -4px 14px rgba(24,30,16,.08),0 -22px 54px rgba(24,30,16,.18)}
+.sb-item,.sb-item.active,.sb-item.sb-pinned{border:.5px solid rgba(255,255,255,.7);background:rgba(255,253,246,.88);box-shadow:0 1px 2px rgba(24,30,16,.04),0 8px 20px rgba(24,30,16,.08)}
+.sb-item::after{content:none}
+.sb-item.active{background:rgba(255,254,250,.97)}
+.sb-item.sb-pinned{box-shadow:0 0 0 2.5px rgba(240,204,106,.32),0 8px 20px rgba(24,30,16,.08)}
+.sb-item:active:not(:has(.sb-act-btn:active)){background:rgba(244,214,124,.20)}
+/* ── 設定頁：素面卡片，頂光線與角落陽光退役 ── */
+.settings-header{background:rgba(255,253,246,.92);border:.5px solid rgba(255,255,255,.6);box-shadow:0 1px 1px rgba(24,30,16,.05),0 6px 14px rgba(24,30,16,.09),0 22px 48px rgba(24,30,16,.18),inset 0 1px 0 rgba(255,255,255,.7)}
+.stg-card,.vc-card,.prov-card{background:rgba(255,253,246,.90);border:.5px solid rgba(255,255,255,.68);box-shadow:0 1px 2px rgba(24,30,16,.04),0 14px 34px rgba(24,30,16,.11);backdrop-filter:none;-webkit-backdrop-filter:none}/* 填色已近不透明，7 張會滾動的卡收掉白燒的 blur（體質包順路） */
+.stg-card::before,.vc-card::before,.prov-card::before,.stg-card::after,.vc-card::after,.prov-card::after{content:none}
+.stg-sec-ic{background:rgba(255,253,246,.85);border:.5px solid rgba(255,255,255,.75);box-shadow:0 1px 3px rgba(24,30,16,.08)}
+/* ══════════════ 素玻璃 結束 ══════════════ */
+
 /* ══ 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐：哇塞功能 A＋E）══ */
 .lr-weather{margin-top:9px;display:none;align-items:center;gap:7px;font-size:12.5px;letter-spacing:.1em;color:#FDFCF5;text-shadow:0 1px 9px rgba(24,30,16,.55),0 0 2px rgba(24,30,16,.34);font-family:'LXGW WenKai TC','Noto Serif TC',serif;padding:0 2px;width:fit-content;opacity:.96}/* 2026/12/24 老婆抓包：白藥丸貼在照片上太突兀——改成跟問候語同款「寫在照片上」的字 */
 .lr-weather.on{display:inline-flex}
@@ -3589,11 +3632,15 @@ if(wc){wc.classList.add('sz-on');layerWc=mkLayer(wc,1);corner=document.createEle
 // 門口粒子降到 z1（scrim 之上、封面文字 z2 之下）：雪在文字後面飄、落進奶油區自然隱沒，不再壓按鈕壓標題（審查團抓包）
 // sz-on 是結界的點燈開關：門口進場 stagger 的 CSS 全掛在它下面，後悔藥一關就整套熄
 // ---- 開門柔光：掛上去等亮相時播一次，播完自己收走（animationend，零 timer）----
+// 2026/12/24 老婆點名：金光一個門只剪一次綵。播到一半房間被藏（跑去聊天室）＝animationcancel，
+// 一樣當場自焚，返回客廳才不會又從頭閃一次。
 function sweep(parent,delay,gold){
   if(!parent||RM)return;
   var s=document.createElement('div');s.className='sz-sweep'+(gold?' sz-gold':'');
   s.style.setProperty('--szsd',delay);
-  s.addEventListener('animationend',function(){s.remove()});
+  var bye=function(){s.remove()};
+  s.addEventListener('animationend',bye);
+  s.addEventListener('animationcancel',bye);
   parent.appendChild(s);
 }
 // ---- 粒子 ----
@@ -3692,7 +3739,7 @@ function apply(force){
 apply(true);
 // 開門儀式：門口先「拍立得顯影」再一道柔光掃過；客廳那道掛著，等第一次 .active 亮相時瀏覽器自己播（display:none 時動畫不會跑）
 var t0=tpe(),f0=festOf(t0.m,t0.d);
-if(wc&&!RM){var veil=document.createElement('div');veil.className='sz-veil';veil.addEventListener('animationend',function(){veil.remove()});wc.appendChild(veil)}
+if(wc&&!RM){var veil=document.createElement('div');veil.className='sz-veil';var veilBye=function(){veil.remove()};veil.addEventListener('animationend',veilBye);veil.addEventListener('animationcancel',veilBye);wc.appendChild(veil)}
 sweep(wc,'.95s',!!f0);
 sweep(lr,'.65s',!!f0); // 門口淡出要 .6s：等舞台清空才開掃，別跟殘影疊成濁光（審查團抓包）
 // 跨午夜／回前景重判（零 timer：靠 visibilitychange 與 pageshow）
