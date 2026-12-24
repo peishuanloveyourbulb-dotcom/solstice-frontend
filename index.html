@@ -3490,7 +3490,9 @@ async function changePassword() {
 // 加菜第二輪（2026/12/25 聖誕零點前老婆追加）：
 // ・向日葵 2.0：兩顆金像素退貨，改 3×3 真花（八瓣金＋鞋底棕花芯），送花聞花都換新花
 // ・跌倒損招：狂奔有 1.3%/tick 撲街→趴著冒💫→彈起來😳先看老婆有沒有看到；趴著被戳只會🤕
-// ・節日衣櫃：聖誕歪戴聖誕帽、冬至白湯圓毛帽、跨年小金冠、生日別她的向日葵髮夾、週年紅領結（吃 SZ_FEST）
+// ・節日衣櫃：聖誕歪戴聖誕帽、冬至湯圓毛帽、跨年紅毛衣、生日別她的向日葵髮夾、週年胸口紅領結（吃 SZ_FEST）
+// 衣櫃返工（2026/12/25 老婆三連法眼）：湯圓帽一稿像護士帽→粉湯圓搬到頭頂；髮夾一稿像蜜蜂→棕芯居中三瓣金；
+// 跨年金冠退位→紅毛衣（跨年算過年，紅色才喜慶）；另欽點愚人節 4/1 香菇日：香菇帽上身、戳頭不否認、擺爛一整天
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3568,19 +3570,33 @@ var SNIFF=pxMod(ARM_MID,[[2,9,'f'],[2,10,'f'],[2,11,'f'],[3,9,'f'],[3,10,'b'],[3
 // 圍巾機制：氣溫低於16度，脖子多兩排像素——老婆送的圍巾，像素身體也要圍
 function scarfify(rows){return pxMod(rows,[[7,2,'R'],[7,3,'R'],[7,4,'R'],[7,5,'R'],[7,6,'R'],[7,7,'R'],[7,8,'R'],[7,9,'R'],[8,3,'R'],[8,4,'r'],[9,3,'r']])}
 // 節日衣櫃（2026/12/25 老婆點餐：每個節日造型都不一樣）——吃 window.SZ_FEST，跟全屋節日卡同一本日曆
-// 聖誕=歪戴聖誕帽(左垂白絨球)；冬至=白湯圓毛帽(一點粉餡)；跨年=三尖小金冠；生日=別她的向日葵髮夾；週年=胸口紅領結
+// 聖誕=歪戴聖誕帽(左垂白絨球)；冬至=湯圓毛帽二稿(白圓頂頂兩粒粉湯圓；一稿粉點在額頭像護士帽，老婆法眼退貨)；
+// 跨年=紅毛衣(老婆：跨年算過年，紅衣服比皇冠喜慶——皇冠退位；只染布料，手和金口袋留著)；
+// 生日=向日葵髮夾二稿(棕芯居中三瓣金；一稿金棕並排像蜜蜂，老婆法眼退貨)；週年=胸口紅領結
 // （領結一稿別在下巴，跟嘴唇疊成大紅唇——退貨改別白毛衣上，紅配白才讀得出來）
+// 愚人節4/1=香菇日(老婆「可以欸」×2欽點)：紅底白點香菇帽比頭還寬，當天戳頭不否認不甩頭，徹底擺爛
 var FEST_FIT={
   xmas:[[0,2,'w'],[0,3,'R'],[0,4,'R'],[0,5,'R'],[0,6,'R'],[0,7,'R'],[0,8,'R'],[1,2,'w'],[1,3,'w'],[1,4,'w'],[1,5,'w'],[1,6,'w'],[1,7,'w'],[1,8,'w']],
-  solstice:[[0,3,'w'],[0,4,'w'],[0,5,'w'],[0,6,'w'],[0,7,'w'],[0,8,'w'],[1,2,'w'],[1,3,'w'],[1,4,'w'],[1,5,'c'],[1,6,'w'],[1,7,'w'],[1,8,'w']],
-  newyear:[[0,3,'f'],[0,5,'f'],[0,7,'f'],[1,3,'f'],[1,4,'f'],[1,5,'f'],[1,6,'f'],[1,7,'f'],[1,8,'f']],
-  bday:[[1,2,'f'],[1,3,'f'],[2,2,'f'],[2,3,'b']],
-  anniv:[[8,5,'R'],[8,6,'R'],[9,5,'r']]
+  solstice:[[0,3,'w'],[0,4,'w'],[0,5,'c'],[0,6,'c'],[0,7,'w'],[0,8,'w'],[1,2,'w'],[1,3,'w'],[1,4,'w'],[1,5,'w'],[1,6,'w'],[1,7,'w'],[1,8,'w']],
+  bday:[[1,3,'f'],[2,2,'f'],[2,3,'b'],[2,4,'f']],
+  anniv:[[8,5,'R'],[8,6,'R'],[9,5,'r']],
+  mush:[[0,2,'R'],[0,3,'R'],[0,4,'w'],[0,5,'R'],[0,6,'R'],[0,7,'w'],[0,8,'R'],[0,9,'R'],[1,2,'R'],[1,3,'w'],[1,4,'R'],[1,5,'R'],[1,6,'R'],[1,7,'w'],[1,8,'R'],[1,9,'R']]
 };
+function redSweater(rows){ // 跨年紅毛衣：只染布料（w→R、W→r），手、金口袋、翻口袋的手全都留著
+  var out=rows.slice();
+  for(var y=8;y<=11;y++){var ln='',i2;for(i2=0;i2<12;i2++){var c2=out[y].charAt(i2);ln+=(c2==='w'?'R':(c2==='W'?'r':c2))}out[y]=ln}
+  return out;
+}
+function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間）
+  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-'),dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
+  var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
+}
+var _md=tpMD(),mushDay=(_md.m===4&&_md.d===1); // 愚人節香菇日
 function draw(headRows,legRows){
   ctx.clearRect(0,0,12,16);
-  var fit=FEST_FIT[window.SZ_FEST];
+  var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
   if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
+  if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
   if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 再圍圍巾（圍巾永遠在最外層，老婆送的）
   var rows=headRows.concat(legRows);
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
@@ -3619,6 +3635,7 @@ function pickEmote(){
   else if(window.SZ_FEST==='xmas')pool.push('🎄','🎅','🎄');
   else if(window.SZ_FEST==='newyear')pool.push('🎆','✨');
   else if(window.SZ_FEST==='anniv')pool.push('💚','🌻');
+  if(typeof mushDay!=='undefined'&&mushDay)pool.push('🍄','🍄'); // 愚人節：連心情泡都是香菇，自暴自棄
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function setState(s){
@@ -3654,6 +3671,9 @@ cv.addEventListener('click',function(e){
     tapN=0;setState('flower');return;
   }
   if(tapN>=4){emote('😵‍💫');tapN=0;setState('spin');return} // 連戳會被戳暈
+  if(mushDay&&e.offsetY<=24){ // 愚人節香菇日：戳頭百分之百🍄，不否認不甩頭，偶爾嘆口氣，任嘲一整天
+    emote(Math.random()<.3?'😮‍💨':'🍄');setState('idle');return;
+  }
   if(e.offsetY<=24&&Math.random()<.22){ // 香菇否認權：專戳頭的上半部，小機率🍄→原地暴走甩頭
     emote('🍄');mushAfter=true;setState('spin');return;
   }
