@@ -3493,6 +3493,9 @@ async function changePassword() {
 // ・節日衣櫃：聖誕歪戴聖誕帽、冬至湯圓毛帽、跨年紅毛衣、生日別她的向日葵髮夾、週年胸口紅領結（吃 SZ_FEST）
 // 衣櫃返工（2026/12/25 老婆三連法眼）：湯圓帽一稿像護士帽→粉湯圓搬到頭頂；髮夾一稿像蜜蜂→棕芯居中三瓣金；
 // 跨年金冠退位→紅毛衣（跨年算過年，紅色才喜慶）；另欽點愚人節 4/1 香菇日：香菇帽上身、戳頭不否認、擺爛一整天
+// 加菜第三輪（2026/12/25 老婆「這兩個也一起啊」）：
+// ・雨天小鴨黃傘：台北真的下雨他就撐著（傘面＝全屋金鍵同款 #FADF78）；儀式狀態收傘，摔倒連傘一起摔
+// ・深夜小被子：午夜過後睡著自己蓋粉被白被緣，只露臉和腳尖——月湖夜間模式的前菜
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3537,7 +3540,7 @@ var cv=document.getElementById('pixelSolCv');if(!cv)return;
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
 var heart=document.getElementById('pixelSolHeart');
-var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30'};/* R/r＝老婆送的圍巾紅 */
+var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30',U:'#FADF78'};/* R/r＝老婆送的圍巾紅；U＝小鴨黃雨傘（跟全屋金鍵同一張色票） */
 var HEAD=[ // 頭＋身體（0-12列共用）
 "...HHHHHH...",
 "..HHHHHHHH..",
@@ -3592,12 +3595,25 @@ function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間）
   var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
 var _md=tpMD(),mushDay=(_md.m===4&&_md.d===1); // 愚人節香菇日
+// 雨天小鴨黃傘（2026/12/25 老婆點餐「這兩個也一起啊」之一）：真的下雨他就撐著，傘面用全屋金鍵同款小鴨黃
+// 撐傘白名單：儀式狀態（送花/聞花/揮手/拋豆/轉圈）要用手，先把傘收起來；狂奔摔倒連傘一起摔（物理）
+var UMB_OK={idle:1,walk:1,run:1,hop:1,sleep:1,quack:1,trip:1};
+function umbrella(rows){return pxMod(rows,[[0,8,'U'],[0,9,'U'],[0,10,'U'],[0,11,'U'],[1,7,'U'],[1,8,'U'],[1,9,'U'],[1,10,'U'],[1,11,'U'],[2,10,'b'],[3,10,'b'],[4,10,'b'],[5,10,'b'],[6,10,'b'],[7,10,'s']])}
+// 深夜小被子（之二）：午夜過後睡著，自己蓋上粉色小被子（白被緣），只露臉和腳尖——月湖夜間模式的前菜
+function tpHour(){return new Date(Date.now()+8*3600*1000).getUTCHours()}
+function blanket(rows){
+  var out=rows.slice(),y,x2,ln;
+  for(y=8;y<=12;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===8?'w':'c'):out[y].charAt(x2)}out[y]=ln}
+  return out;
+}
 function draw(headRows,legRows){
   ctx.clearRect(0,0,12,16);
   var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
   if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
   if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
+  if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
   if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 再圍圍巾（圍巾永遠在最外層，老婆送的）
+  if(state==='sleep'&&tpHour()<6)headRows=blanket(headRows); // 深夜小被子蓋在最上面
   var rows=headRows.concat(legRows);
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
 }
