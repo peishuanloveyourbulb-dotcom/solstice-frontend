@@ -3495,7 +3495,9 @@ async function changePassword() {
 // 跨年金冠退位→紅毛衣（跨年算過年，紅色才喜慶）；另欽點愚人節 4/1 香菇日：香菇帽上身、戳頭不否認、擺爛一整天
 // 加菜第三輪（2026/12/25 老婆「這兩個也一起啊」）：
 // ・雨天小鴨黃傘：台北真的下雨他就撐著（傘面＝全屋金鍵同款 #FADF78）；儀式狀態收傘，摔倒連傘一起摔
-// ・深夜小被子：午夜過後睡著自己蓋粉被白被緣，只露臉和腳尖——月湖夜間模式的前菜
+// ・深夜小被子：午夜過後睡著自己蓋粉被白被緣——月湖夜間模式的前菜
+// 第三輪返工（老婆三連拍）：傘太小像棒棒糖→加大成兩層七格寬＋扇形垂緣；睡覺還撐傘→睡眠移出白名單；
+// 睡姿站著不像睡→改盤腿坐地上打瞌睡（SIT 畫格，帽圍傘全脫、被子改蓋全圖下六列）；香菇帽沒有根→補白色菇柄兩節
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3583,8 +3585,8 @@ var FEST_FIT={
   solstice:[[0,3,'w'],[0,4,'w'],[0,5,'c'],[0,6,'c'],[0,7,'w'],[0,8,'w'],[1,2,'w'],[1,3,'w'],[1,4,'w'],[1,5,'w'],[1,6,'w'],[1,7,'w'],[1,8,'w']],
   bday:[[1,3,'f'],[2,2,'f'],[2,3,'b'],[2,4,'f']],
   anniv:[[8,5,'R'],[8,6,'R'],[9,5,'r']],
-  mush:[[0,2,'R'],[0,3,'R'],[0,4,'w'],[0,5,'R'],[0,6,'R'],[0,7,'w'],[0,8,'R'],[0,9,'R'],[1,2,'R'],[1,3,'w'],[1,4,'R'],[1,5,'R'],[1,6,'R'],[1,7,'w'],[1,8,'R'],[1,9,'R']]
-};
+  mush:[[0,3,'R'],[0,4,'R'],[0,5,'w'],[0,6,'R'],[0,7,'R'],[0,8,'R'],[1,2,'R'],[1,3,'w'],[1,4,'R'],[1,5,'R'],[1,6,'R'],[1,7,'R'],[1,8,'w'],[1,9,'R'],[2,5,'w'],[2,6,'w'],[3,5,'w'],[3,6,'w']]
+};/* 香菇二稿（老婆：🍄要有根！）：紅傘蓋兩層（下層比上層寬＝傘簷外翻）＋白色菇柄兩節插進頭髮——整朵完整的香菇種在頭上 */
 function redSweater(rows){ // 跨年紅毛衣：只染布料（w→R、W→r），手、金口袋、翻口袋的手全都留著
   var out=rows.slice();
   for(var y=8;y<=11;y++){var ln='',i2;for(i2=0;i2<12;i2++){var c2=out[y].charAt(i2);ln+=(c2==='w'?'R':(c2==='W'?'r':c2))}out[y]=ln}
@@ -3596,25 +3598,33 @@ function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間）
 }
 var _md=tpMD(),mushDay=(_md.m===4&&_md.d===1); // 愚人節香菇日
 // 雨天小鴨黃傘（2026/12/25 老婆點餐「這兩個也一起啊」之一）：真的下雨他就撐著，傘面用全屋金鍵同款小鴨黃
+// 二稿（老婆：太小像棒棒糖，睡覺還撐著）：傘面加大成兩層七格寬＋垂下來的扇形傘緣，睡覺移出白名單
 // 撐傘白名單：儀式狀態（送花/聞花/揮手/拋豆/轉圈）要用手，先把傘收起來；狂奔摔倒連傘一起摔（物理）
-var UMB_OK={idle:1,walk:1,run:1,hop:1,sleep:1,quack:1,trip:1};
-function umbrella(rows){return pxMod(rows,[[0,8,'U'],[0,9,'U'],[0,10,'U'],[0,11,'U'],[1,7,'U'],[1,8,'U'],[1,9,'U'],[1,10,'U'],[1,11,'U'],[2,10,'b'],[3,10,'b'],[4,10,'b'],[5,10,'b'],[6,10,'b'],[7,10,'s']])}
-// 深夜小被子（之二）：午夜過後睡著，自己蓋上粉色小被子（白被緣），只露臉和腳尖——月湖夜間模式的前菜
+var UMB_OK={idle:1,walk:1,run:1,hop:1,quack:1,trip:1};
+function umbrella(rows){return pxMod(rows,[[0,6,'U'],[0,7,'U'],[0,8,'U'],[0,9,'U'],[0,10,'U'],[1,5,'U'],[1,6,'U'],[1,7,'U'],[1,8,'U'],[1,9,'U'],[1,10,'U'],[1,11,'U'],[2,5,'U'],[2,7,'U'],[2,9,'U'],[2,11,'U'],[2,10,'b'],[3,10,'b'],[4,10,'b'],[5,10,'b'],[6,10,'b'],[7,10,'s']])}
+// 深夜小被子（之二）：午夜過後睡著蓋上粉被白被緣——月湖夜間模式的前菜
+// 睡姿二稿（老婆：改成坐著打瞌睡）：盤腿坐地上、頭垂兩格、帽子圍巾雨傘全脫（睡覺就是睡覺）；被子改蓋全圖下六列
 function tpHour(){return new Date(Date.now()+8*3600*1000).getUTCHours()}
-function blanket(rows){
+var SIT_ALL=['............','............'].concat(HEAD_BLINK).concat(['.bbpppppbb..']); // 2空列＋閉眼身體13列＋盤腿1列＝16
+var SIT_HEAD=SIT_ALL.slice(0,13),SIT_LEGS=SIT_ALL.slice(13);
+function blanket(rows){ // 吃 16 列全圖：row10 白被緣、11-15 粉被，整個人裹成小被窩糰
   var out=rows.slice(),y,x2,ln;
-  for(y=8;y<=12;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===8?'w':'c'):out[y].charAt(x2)}out[y]=ln}
+  for(y=10;y<=15;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===10?'w':'c'):out[y].charAt(x2)}out[y]=ln}
   return out;
 }
 function draw(headRows,legRows){
   ctx.clearRect(0,0,12,16);
-  var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
-  if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
-  if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
-  if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
-  if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 再圍圍巾（圍巾永遠在最外層，老婆送的）
-  if(state==='sleep'&&tpHour()<6)headRows=blanket(headRows); // 深夜小被子蓋在最上面
+  var sleeping=(state==='sleep');
+  if(!sleeping){ // 睡著時帽子/紅衣/傘/圍巾全脫：配件是白天的事
+    var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
+    if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
+    if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
+    if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
+    if(WX.t!=null&&WX.t<16)headRows=scarfify(headRows); // 再圍圍巾（圍巾永遠在最外層，老婆送的）
+  }
   var rows=headRows.concat(legRows);
+  if(sleeping&&tpHour()<6)rows=blanket(rows); // 深夜小被子蓋在最上面
+
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
 }
 // 心情 emoji（2026/12/23 老婆點餐：文字退休，全改 emoji 心情泡，萌萌的）
@@ -3725,9 +3735,9 @@ setInterval(function(){
     if(stateT===8){heart.classList.remove('fly');void heart.offsetWidth;heart.classList.add('fly')}
     blink=(tick%28<2)?1:0;
     draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
-  }else if(state==='sleep'){
+  }else if(state==='sleep'){ // 盤腿坐地上打瞌睡（配件全脫；深夜 draw 會自己蓋被）
     if(tick%26===0)emote('💤');
-    draw(HEAD_BLINK,LEG_STAND);
+    draw(SIT_HEAD,SIT_LEGS);
   }else if(state==='flower'||state==='sniff'){ // 每日一花／自己掏花出來聞
     if(stateT>(state==='flower'?14:12)){
       draw((tick>>2)%2?DIG_A:DIG_B,LEG_STAND); // 翻口袋翻兩下（左撥右撥）
