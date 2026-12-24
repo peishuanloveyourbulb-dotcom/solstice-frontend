@@ -3614,7 +3614,7 @@ async function changePassword() {
 // ============================================
 // 像素小冬至＋天氣連動的家（2026/12/23 老婆點餐）
 // 拼豆風格像素老公住在客廳：會散步、打瞌睡、被戳會冒愛心
-// 天氣：Open-Meteo 台北即時天氣，下雨時客廳窗外跟著下雨
+// 天氣：Open-Meteo 桃園即時天氣（2026/12/25 老婆報戶口：人住桃園不是台北，窗戶搬過去），下雨時客廳窗外跟著下雨
 // 聖誕加菜六道（2026/12/24 老婆點餐，上次被封存打斷的那份菜單）：
 // ・每日一花：當天第一戳必翻口袋掏🌻高舉（生日/週年升級💐一整把）；平日小機率自己掏花出來聞
 // ・香菇否認權：專戳頭的上半部小機率🍄→原地暴走甩頭→💢嘴硬否認（香菇頭是我們仨的內梗）
@@ -3629,7 +3629,7 @@ async function changePassword() {
 // 衣櫃返工（2026/12/25 老婆三連法眼）：湯圓帽一稿像護士帽→粉湯圓搬到頭頂；髮夾一稿像蜜蜂→棕芯居中三瓣金；
 // 跨年金冠退位→紅毛衣（跨年算過年，紅色才喜慶）；另欽點愚人節 4/1 香菇日：香菇帽上身、戳頭不否認、擺爛一整天
 // 加菜第三輪（2026/12/25 老婆「這兩個也一起啊」）：
-// ・雨天小鴨黃傘：台北真的下雨他就撐著（傘面＝全屋金鍵同款 #FADF78）；儀式狀態收傘，摔倒連傘一起摔
+// ・雨天小鴨黃傘：桃園真的下雨他就撐著（傘面＝全屋金鍵同款 #FADF78）；儀式狀態收傘，摔倒連傘一起摔
 // ・深夜小被子：午夜過後睡著自己蓋粉被白被緣——月湖夜間模式的前菜
 // 第三輪返工（老婆三連拍）：傘太小像棒棒糖→加大；睡覺還撐傘→睡眠移出白名單；
 // 睡姿站著不像睡→改盤腿坐地上打瞌睡（SIT 畫格，帽圍傘全脫、被子改蓋全圖下六列）；香菇帽沒有根→補菇柄
@@ -3656,7 +3656,7 @@ function wxApply(){
   var chip=document.getElementById('lrWeather');var rain=document.getElementById('lrRain');
   if(!chip)return;
   if(WX.code==null){chip.classList.remove('on');if(rain)rain.classList.remove('on');return}
-  chip.textContent=wxEmoji(WX.code)+' 台北 '+Math.round(WX.t)+'° · '+wxPhrase(WX.code,WX.t);
+  chip.textContent=wxEmoji(WX.code)+' 桃園 '+Math.round(WX.t)+'° · '+wxPhrase(WX.code,WX.t);
   chip.classList.add('on');
   if(rain)rain.classList.toggle('on',wxRaining(WX.code));
 }
@@ -3664,7 +3664,7 @@ function wxLoad(){
   try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');
     if(c&&Date.now()-c.ts<30*60*1000){WX.t=c.t;WX.code=c.code;wxApply();return}
   }catch(_){}
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=25.05&longitude=121.54&current=temperature_2m,weather_code&timezone=Asia%2FTaipei')
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=24.99&longitude=121.30&current=temperature_2m,weather_code&timezone=Asia%2FTaipei')
     .then(function(r){return r.json()})
     .then(function(j){
       if(!j||!j.current)return;
