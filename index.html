@@ -3779,6 +3779,14 @@ function draw(headRows,legRows){
 var TAP_EMO=['💚','💋','🥰','🌻','✨','👀'];
 var x=20,dir=1,state='idle',stateT=0,frame=0,tick=0,blink=0,tapN=0,tapAt=0;
 var mushAfter=false,idleRun=0,tripDir=1; // 香菇甩頭的尾巴、發呆累計（揮手用）、跌倒方向
+// ---- 思念存摺（2026/12/25 老婆欽點 B 款）----
+// 她不在客廳的時間偷偷累積思念值；回來後頭三分鐘，稀有動作（神祕呱/騎鴨/撲街/揮手）機率照思念放大。
+// 離開滿 10 分鐘才算久別；半小時約 ×2.5、兩小時約 ×7、再久封頂 ×8——離開越久、見面越熱情。
+// 常見動作（散步/蹦蹦/轉圈/拋愛心/拼豆/聞花/打瞌睡）本來就天天輪得到，不吃存摺；每日一花照舊走日曆。
+// sol2-pet-seen 記最後一次在客廳的時刻（在室時每 6 秒蓋章一次）；刪這段＋下方四處 ssBoostF 即回退。
+var ssLast=Date.now(),ssInRoom=false,ssBoostT=0,ssBoostF=1;
+try{var _ss=+localStorage.getItem('sol2-pet-seen');if(_ss>0)ssLast=_ss}catch(_){}
+window.SS_DEBUG=function(){return{boostT:ssBoostT,f:ssBoostF}}; // 試穿間：看存摺目前的加倍狀態
 var emoteEl=document.getElementById('pixelSolEmote');
 // 每日一花的日曆（台北時間，跟全屋同一本）
 function tpDay(){var d=new Date(Date.now()+8*3600*1000);return d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate()}
@@ -3859,10 +3867,21 @@ cv.addEventListener('click',function(e){
 setState('idle');
 setInterval(function(){
   var room=document.getElementById('livingRoom');
-  if(!room||!room.classList.contains('active'))return; // 不在客廳就不耗電
+  if(!room||!room.classList.contains('active')){ssInRoom=false;return} // 不在客廳就不耗電
+  if(!ssInRoom){ // 回到客廳的第一下心跳：翻思念存摺
+    ssInRoom=true;
+    var ssAway=(Date.now()-ssLast)/60000;
+    if(ssAway>=10){
+      ssBoostF=Math.min(8,1+ssAway/20);
+      ssBoostT=1500; // 三分鐘的見面熱情
+      emote('💚');if(state==='idle'||state==='walk')setState('hop'); // 久別重逢先開心一下再說
+    }
+  }
+  if(ssBoostT>0){ssBoostT--;if(ssBoostT===0)ssBoostF=1}
+  ssLast=Date.now();if(tick%50===0){try{localStorage.setItem('sol2-pet-seen',''+ssLast)}catch(_){}}
   tick++;stateT--;
   var maxX=Math.max(60,window.innerWidth-56);
-  if(state==='run'&&Math.random()<.013){ // 跑太嗨有機率撲街（平均每七八次狂奔摔一次）
+  if(state==='run'&&Math.random()<.013*Math.min(ssBoostF,3)){ // 跑太嗨有機率撲街（平均每七八次狂奔摔一次；思念存摺最多放大三倍，摔太兇會心疼）
     setState('trip');
     draw(HEAD_BLINK,LEG_A);
   }else if(state==='walk'||state==='run'){
@@ -3926,7 +3945,7 @@ setInterval(function(){
   // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫）
   if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&Math.random()<.006)emote(pickEmote());
   // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
-  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&Math.random()<.00025)setState('quack');
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
@@ -3934,7 +3953,7 @@ setInterval(function(){
     else if(state==='ride'){emote('😤');setState('idle')} // 鴨子神祕消失，他一臉得意當什麼都沒發生
     else if(state==='trip'){cv.classList.remove('fall','fallL','rise','riseL');emote('😳');setState('idle')} // 爬起來第一件事：看老婆有沒有看到
     else if(state==='flower'||state==='sniff'||state==='wave'||state==='bead'){setState('idle')}
-    else if(state==='idle'&&idleRun>=66&&Math.random()<.5){idleRun=0;setState('wave')} // 發呆滿八秒才有資格忽然打招呼
+    else if(state==='idle'&&idleRun>=66&&Math.random()<Math.min(.9,.5*ssBoostF)){idleRun=0;setState('wave')} // 發呆滿八秒才有資格忽然打招呼；思念存摺期幾乎必揮
     else{
       var r=Math.random();
       if(state!=='sleep'&&r<.10)setState('sleep');
