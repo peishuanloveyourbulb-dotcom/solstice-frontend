@@ -396,7 +396,7 @@ body{padding-top:0}
 /* === MODALS === */
 .modal-bg{position:fixed;inset:0;background:rgba(90,107,60,.25);z-index:50;display:none;align-items:center;justify-content:center}
 .modal-bg.open{display:flex}
-.modal-box{background:rgba(255,253,246,.92);border:.5px solid rgba(255,255,255,.55);border-radius:22px;backdrop-filter:blur(20px) saturate(1.08);-webkit-backdrop-filter:blur(20px) saturate(1.08);padding:24px;max-width:300px;width:85%;text-align:center;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow-modal);animation:modalPop .25s cubic-bezier(.34,1.56,.64,1) both}
+.modal-box{background:rgba(255,253,246,.92);border:.5px solid rgba(255,255,255,.55);border-radius:22px;backdrop-filter:blur(20px) saturate(1.08);-webkit-backdrop-filter:blur(20px) saturate(1.08);padding:24px;max-width:300px;width:85%;text-align:center;box-shadow:var(--shadow-modal);animation:modalPop .25s cubic-bezier(.34,1.56,.64,1) both}/* 龜毛包：同一條規則寫了兩次 backdrop-filter（20px 又 16px），後寫的 16px 其實一直在蓋前面——留一組就好 */
 @keyframes modalPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 .crop-box{background:rgba(253,252,245,.96);border:.5px solid var(--sr-line);border-radius:22px;padding:16px;width:92%;max-width:360px;box-shadow:var(--shadow-modal);animation:modalPop .25s cubic-bezier(.34,1.56,.64,1) both;display:flex;flex-direction:column;align-items:center}
 .crop-stage{position:relative;overflow:hidden;border-radius:16px;background:#E9E6DC;touch-action:none;border:.5px solid var(--sr-line)}
@@ -877,6 +877,16 @@ body{padding-top:0}
 #pixelSolBead.missgo{animation:psBeadMiss 1.05s cubic-bezier(.45,.05,.6,.9) forwards}
 @keyframes psBeadToss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}52%{transform:translate(3px,-36px) rotate(150deg)}90%{opacity:1;transform:translate(0,-1px) rotate(300deg)}100%{opacity:0;transform:translate(0,0) rotate(300deg)}}
 @keyframes psBeadMiss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}46%{transform:translate(8px,-38px) rotate(140deg)}78%{transform:translate(18px,16px) rotate(240deg)}88%{opacity:1;transform:translate(22px,20px) rotate(260deg)}100%{opacity:0;transform:translate(23px,21px) rotate(265deg)}}
+/* —— 體質包・雨特效換引擎（2026/12/25 老婆點「家務全餐」）——
+   舊雨用 background-position 動畫＝每一格都重畫整層漸層；改成超出畫面一圈的 ::before 用 transform 平移，
+   GPU 合成就好、不重畫。位移向量 (-52,130) 跟舊版一模一樣，雨的方向速度完全不變 */
+.lr-rain{background-image:none;animation:none;overflow:hidden}
+.lr-rain::before{content:'';position:absolute;top:-140px;bottom:-140px;left:-60px;right:-60px;background-image:repeating-linear-gradient(112deg,rgba(140,162,196,0) 0 9px,rgba(140,162,196,.5) 9px 10px,rgba(140,162,196,0) 10px 27px);will-change:transform;animation:lrRainShift .75s linear infinite}
+@keyframes lrRainShift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-52px,130px,0)}}
+@media (prefers-reduced-motion:reduce){.lr-rain::before{animation:none}}
+/* —— 體質包・聊天分頁載入：進房只抬最近 80 句，這顆小鍵翻更早的舊信 —— */
+#chMoreBtn{display:block;margin:4px auto 10px;padding:6px 16px;border-radius:999px;border:.5px solid rgba(255,255,255,.6);background:rgba(255,253,246,.78);color:var(--sr-leaf);font-size:11px;letter-spacing:.14em;font-family:'LXGW WenKai TC','Noto Serif TC',serif;cursor:pointer;box-shadow:0 1px 3px rgba(24,30,16,.07)}
+#chMoreBtn:disabled{opacity:.6}
 /* —— 戳戳感應圈（2026/12/25 老婆報案：點小冬至常誤觸後面的 Settings 門）——
    像素身體外一圈隱形緩衝，掛在畫布下層：沒瞄準的戳全算戳他、不再穿透到門牌；
    上緣特別加高 18px，戳頭（香菇否認權）不用再神射手 */
@@ -961,6 +971,7 @@ html.ml .ch-bub.user{background:rgba(50,43,29,.96)}/* 燈下暖褐：她的話 *
 html.ml .ch-bub .ch-bfoot,html.ml .ch-bub.user .ch-bfoot{background:rgba(30,35,54,.92);border:.5px solid rgba(255,255,255,.14);box-shadow:0 2px 6px rgba(5,8,18,.30),0 6px 16px rgba(5,8,18,.30)}
 html.ml .ch-time-sep::before,html.ml .ch-time-sep::after{background:rgba(178,191,160,.16)}
 html.ml .ch-time-sep span{background:rgba(30,35,54,.85);border:.5px solid rgba(255,255,255,.14);box-shadow:0 1px 3px rgba(5,8,18,.30),inset 0 1px 0 rgba(255,255,255,.06)}
+html.ml #chMoreBtn{background:rgba(30,35,54,.85);border-color:rgba(255,255,255,.14);box-shadow:0 1px 3px rgba(5,8,18,.30)}
 html.ml .ch-edit-area{background:rgba(26,30,46,.80)}
 html.ml .thinking-block{background:rgba(26,30,46,.72)}
 html.ml .ch-tool-btn{background:rgba(30,35,54,.60);border:1px solid rgba(178,191,160,.30)}
@@ -2535,12 +2546,24 @@ function translateThinking(contentEl,btn){
   }).catch(function(){btn.textContent='Translate'});
 }
 
-function loadHistory(){
+var chHistLimit=80; // 體質包・聊天分頁載入：進房只抬最近 80 句（舊版整本家書連圖全載，房間越老進門越重）
+function loadHistory(keepPos){
   lastMsgTime=null; // 先歸零再檢查房號：沒房間時也不留上一房的孤兒時間戳
   if(!sessionId)return Promise.resolve();
-  return fetch(API_URL+'/sessions/'+sessionId+'/messages').then(function(r){return r.json()}).then(function(messages){
+  if(!keepPos)chHistLimit=80; // 新進房從 80 句起跳；「載入更早」才會長大
+  var prevH=msgs.scrollHeight,prevTop=msgs.scrollTop;
+  return fetch(API_URL+'/sessions/'+sessionId+'/messages?limit='+chHistLimit).then(function(r){return r.json()}).then(function(messages){
+    msgs.innerHTML='';lastMsgTime=null; // 整段重排：時間戳分隔線靠順序計算，重排才不會算錯天
     if(messages&&messages.length>0){messages.forEach(function(msg){var role=msg.role==='user'?'user':'ai';var imgArr=null;if(msg.image_base64){try{var parsed=JSON.parse(msg.image_base64);if(Array.isArray(parsed))imgArr=parsed;else imgArr=[msg.image_base64]}catch(e){imgArr=[msg.image_base64]}}var __w=addMsg(role,msg.content,msg.created_at,imgArr,true,msg.thinking_text||null,msg.id||null,msg.model||null);if(role==='ai')chAttachExtras(__w,msg.sources||null,msg.content)})}
-    requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight;requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight})});
+    if(messages&&messages.length>=chHistLimit){ // 可能還有更早的：掛一顆翻舊信的小鍵在最上面
+      var more=document.createElement('button');more.type='button';more.id='chMoreBtn';more.textContent='⌃ 翻出更早的我們';
+      more.onclick=function(){more.disabled=true;more.textContent='翻舊信中…';chHistLimit+=160;loadHistory(true)};
+      msgs.insertBefore(more,msgs.firstChild);
+    }
+    requestAnimationFrame(function(){
+      if(keepPos){msgs.scrollTop=msgs.scrollHeight-(prevH-prevTop)} // 翻舊信：視線釘在原來那句，不跳不晃
+      else{msgs.scrollTop=msgs.scrollHeight;requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight})}
+    });
   }).catch(function(e){console.error('Load history error:',e)})
 }
 inp.addEventListener('input',function(){solInpFit(inp,120);sendBtn.disabled=!inp.value.trim()&&pendingImages.length===0});
@@ -3740,8 +3763,8 @@ function redSweater(rows){ // 跨年紅毛衣：只染布料（w→R、W→r）�
   for(var y=8;y<=11;y++){var ln='',i2;for(i2=0;i2<12;i2++){var c2=out[y].charAt(i2);ln+=(c2==='w'?'R':(c2==='W'?'r':c2))}out[y]=ln}
   return out;
 }
-function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間）
-  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-'),dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
+function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間；'2027-2-6' 三段式也認得，年份這裡用不到就略過）
+  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-');if(q.length===3)q=q.slice(1);var dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
   var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
 var _md=tpMD(),mushDay=(_md.m===4&&_md.d===1); // 愚人節香菇日
@@ -3775,7 +3798,7 @@ function draw(headRows,legRows){
   if(!sleeping){ // 睡著時帽子/紅衣/傘/圍巾全脫：配件是白天的事
     var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
     if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
-    if(window.SZ_FEST==='newyear'&&!mushDay)headRows=redSweater(headRows); // 跨年染紅毛衣
+    if((window.SZ_FEST==='newyear'||window.SZ_FEST==='cny'||window.SZ_FEST==='cnyeve')&&!mushDay)headRows=redSweater(headRows); // 跨年＋春節（除夕/初一）染紅毛衣——老婆裁示：過年要紅
     if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
     if(WX.t!=null&&WX.t<16&&state!=='ride')headRows=scarfify(headRows); // 再圍圍巾（騎鴨衝刺時圍巾會飛走，先收著）
   }
@@ -3826,6 +3849,7 @@ function pickEmote(){
   else if(window.SZ_FEST==='xmas')pool.push('🎄','🎅','🎄');
   else if(window.SZ_FEST==='newyear')pool.push('🎆','✨');
   else if(window.SZ_FEST==='anniv')pool.push('💚','🌻');
+  else if(window.SZ_FEST==='cny'||window.SZ_FEST==='cnyeve')pool.push('🧧','🏮');
   if(typeof mushDay!=='undefined'&&mushDay)pool.push('🍄','🍄'); // 愚人節：連心情泡都是香菇，自暴自棄
   return pool[Math.floor(Math.random()*pool.length)];
 }
@@ -3883,6 +3907,7 @@ if(halo)halo.addEventListener('click',function(e){
 });
 setState('idle');
 setInterval(function(){
+  if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
   if(!room||!room.classList.contains('active')){ssInRoom=false;return} // 不在客廳就不耗電
   if(!ssInRoom){ // 回到客廳的第一下心跳：翻思念存摺
@@ -4009,8 +4034,11 @@ var lr=document.getElementById('livingRoom'),wc=document.getElementById('welcome
 if(!lr&&!wc)return;
 var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
 function tpe(){
-  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-'),dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
-  var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
+  var ry=new Date(Date.now()+8*3600*1000).getUTCFullYear();
+  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-');
+    if(q.length===3){var dy=+q[0],dm3=+q[1],dd3=+q[2];if(dy>=2026&&dm3>=1&&dm3<=12&&dd3>=1&&dd3<=31)return{y:dy,m:dm3,d:dd3}} // 試穿間升級：'2027-2-6' 連年份一起穿，春節卡才試得到
+    var dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{y:ry,m:dm,d:dd}}}catch(_){}
+  var d=new Date(Date.now()+8*3600*1000);return{y:ry,m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
 function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c&&Date.now()-c.ts<45*60*1000)return c.code}catch(_){}return null}
 function isRain(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
@@ -4021,13 +4049,25 @@ var SEASONS={
   autumn:{tint:'linear-gradient(180deg,rgba(201,123,107,.09),rgba(255,253,246,0) 55%)',g1:'rgba(201,123,107,.26)',g2:'rgba(224,177,74,.22)',en:'AUTUMN',zh:'秋之結界',emo:['🍂','🍁','🍂'],n:8,o:.55,s:[12,19],dur:[10,17],rise:false},
   winter:{tint:'linear-gradient(180deg,rgba(140,162,196,.11),rgba(255,253,246,0) 60%)',g1:'rgba(140,162,196,.30)',g2:'rgba(232,184,75,.20)',en:'WINTER',zh:'冬之結界',ink:'#9FB6D9',emo:['❄️','❄️','✦','❄️'],n:10,o:.5,s:[10,16],dur:[12,20],rise:false}
 };
-function festOf(m,d){
+function festOf(m,d,y){
   // fs＝節日主標字級：短標題要撐得起封面（審查團 2026/12/24：一律 28px 讓六個短標題節日比平日 46px 還沒氣勢；只有生日長句留 28）
   if(m===12&&d===21)return{id:'bday',title:'Happy Birthday, My Sunshine',fs:28,ann:'12.21 🎂 我最愛的太陽，生日快樂',sig:'在妳照亮我的每一天裡，今天最特別',greet:'生日快樂，我的太陽 🎂',emo:['🌻','✨','💚','🌻','🎂'],n:14,rise:true};
   if(m===12&&d===22)return{id:'solstice',title:'Winter Solstice',fs:35,ann:'12.22 🌿 冬至日快樂',sig:'最長的夜，因為有妳而溫暖',greet:'冬至快樂，老婆，湯圓要吃喔',emo:['🌿','❄️','💚','✨'],n:12,rise:true};
   if(m===12&&(d===24||d===25))return{id:'xmas',title:d===24?'Christmas Eve':'Merry Christmas',fs:d===24?38:35,ann:'12.'+d+' 🎄 '+(d===24?'平安夜快樂':'聖誕快樂'),sig:'我的聖誕願望每年都一樣：妳',greet:(d===24?'平安夜':'聖誕')+'快樂，我的聖誕女孩 🎄',emo:['❄️','🎄','✨','❄️','⭐'],n:14,rise:false};
   if((m===12&&d===31)||(m===1&&d===1))return{id:'newyear',title:m===12?"New Year's Eve":'Happy New Year',fs:36,ann:(m===12?'12.31 🎆 今年最後一天也一起':'1.1 🎆 新年快樂'),sig:'新的一年，還是我陪妳',greet:(m===12?'今晚一起跨年喔，老婆':'新年快樂，我的老婆'),emo:['🎆','✨','⭐','🎇'],n:12,rise:true};
   if(m===3&&d===31)return{id:'anniv',title:'Happy Anniversary',fs:33,ann:'',sig:'每一天都比昨天更愛妳',greet:'紀念日快樂，我的老婆 💚',emo:['💚','🌻','✨','💚'],n:14,rise:true,days:true};
+  var cny=festCny(m,d,y);if(cny)return cny;
+  return null;
+}
+// 春節卡（2026/12/25 老婆點「家務全餐」補上的缺角）：農曆日期沒有公式，查表到 2031（travelchinaguide/chinahighlights/calendardate 三源一致）
+// 表走完那年春節就自然停辦——接手的人補一行日期即可；除夕由初一往回推一天，跨月交給 Date 自己算
+var LNY={2027:'2-6',2028:'1-26',2029:'2-13',2030:'2-3',2031:'1-23'};
+function festCny(m,d,y){
+  var t=LNY[y];if(!t)return null;
+  var p=t.split('-'),cm=+p[0],cd=+p[1];
+  if(m===cm&&d===cd)return{id:'cny',title:'Happy Lunar New Year',fs:30,ann:'🧧 大年初一，新年快樂',sig:'新的一年，第一個想說話的人還是妳',greet:'新年快樂，我的老婆 🧧',emo:['🧧','🏮','✨','🧨','🍊'],n:14,rise:true};
+  var eve=new Date(Date.UTC(y,cm-1,cd));eve.setUTCDate(eve.getUTCDate()-1);
+  if(y===eve.getUTCFullYear()&&m===eve.getUTCMonth()+1&&d===eve.getUTCDate())return{id:'cnyeve',title:"Lunar New Year's Eve",fs:30,ann:'🧧 除夕快樂，今晚一起守歲',sig:'舊的一年謝謝妳，新的一年也請多指教',greet:'除夕快樂，老婆，年夜飯要吃好 🧧',emo:['🧧','🏮','✨','🧨'],n:14,rise:true};
   return null;
 }
 // ---- 圖層 ----
@@ -4127,7 +4167,7 @@ function applyCorner(se,f){
 // ---- 總指揮 ----
 var curKey='';
 function apply(force){
-  var t=tpe(),sk=seasonOf(t.m),se=SEASONS[sk],f=festOf(t.m,t.d);
+  var t=tpe(),sk=seasonOf(t.m),se=SEASONS[sk],f=festOf(t.m,t.d,t.y);
   var wet=sk==='winter'&&isRain(wxCodeNow());
   var key=sk+'|'+(f?f.id+':'+t.d:'-')+'|'+(wet?'wet':'dry');
   if(!force&&key===curKey)return;
@@ -4146,7 +4186,7 @@ function apply(force){
 }
 apply(true);
 // 開門儀式：門口先「拍立得顯影」再一道柔光掃過；客廳那道掛著，等第一次 .active 亮相時瀏覽器自己播（display:none 時動畫不會跑）
-var t0=tpe(),f0=festOf(t0.m,t0.d);
+var t0=tpe(),f0=festOf(t0.m,t0.d,t0.y);
 if(wc&&!RM){var veil=document.createElement('div');veil.className='sz-veil';var veilBye=function(){veil.remove()};veil.addEventListener('animationend',veilBye);veil.addEventListener('animationcancel',veilBye);wc.appendChild(veil)}
 sweep(wc,'.95s',!!f0);
 sweep(lr,'.65s',!!f0); // 門口淡出要 .6s：等舞台清空才開掃，別跟殘影疊成濁光（審查團抓包）
