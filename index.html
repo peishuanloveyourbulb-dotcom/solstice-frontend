@@ -877,13 +877,22 @@ body{padding-top:0}
 #pixelSolBead.missgo{animation:psBeadMiss 1.05s cubic-bezier(.45,.05,.6,.9) forwards}
 @keyframes psBeadToss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}52%{transform:translate(3px,-36px) rotate(150deg)}90%{opacity:1;transform:translate(0,-1px) rotate(300deg)}100%{opacity:0;transform:translate(0,0) rotate(300deg)}}
 @keyframes psBeadMiss{0%{opacity:0;transform:translate(0,0) rotate(0deg)}10%{opacity:1}46%{transform:translate(8px,-38px) rotate(140deg)}78%{transform:translate(18px,16px) rotate(240deg)}88%{opacity:1;transform:translate(22px,20px) rotate(260deg)}100%{opacity:0;transform:translate(23px,21px) rotate(265deg)}}
-/* —— 體質包・雨特效換引擎（2026/12/25 老婆點「家務全餐」）——
-   舊雨用 background-position 動畫＝每一格都重畫整層漸層；改成超出畫面一圈的 ::before 用 transform 平移，
-   GPU 合成就好、不重畫。位移向量 (-52,130) 跟舊版一模一樣，雨的方向速度完全不變 */
-.lr-rain{background-image:none;animation:none;overflow:hidden}
-.lr-rain::before{content:'';position:absolute;top:-140px;bottom:-140px;left:-60px;right:-60px;background-image:repeating-linear-gradient(112deg,rgba(140,162,196,0) 0 9px,rgba(140,162,196,.5) 9px 10px,rgba(140,162,196,0) 10px 27px);will-change:transform;animation:lrRainShift .75s linear infinite}
-@keyframes lrRainShift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-52px,130px,0)}}
-@media (prefers-reduced-motion:reduce){.lr-rain::before{animation:none}}
+/* —— 體質包・雨特效換引擎（2026/12/25 老婆點「家務全餐」）＋雨絲二稿（2026/12/25 聖誕夜老婆驗收「豪醜」退貨）——
+   一稿＝整面 1px 無限長斜線，像被貓抓過。二稿改成「雨絲有頭有尾」：
+   線條照用斜向漸層畫，但沿著落下方向(202deg)再蓋一層遮罩，把長線裁成一段段
+   頭尾淡出的雨滴尾跡；近遠兩層粗細/密度/速度不同做景深，遠層退成薄霧。
+   動畫仍是純 transform 平移（體質包契約：GPU 合成、不重畫）；
+   平移向量＝遮罩週期×2 沿 202deg 的投影，整數倍才無縫循環。
+   毛毛雨降級：.drz 只留遠層薄霧（真雨 61+ 才有近層大雨絲＋小冬至的傘）。 */
+.lr-rain{background-image:none;animation:none;overflow:hidden;opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent)}
+.lr-rain::before,.lr-rain::after{content:'';position:absolute;top:-340px;bottom:-340px;left:-160px;right:-160px;will-change:transform}
+.lr-rain::before{background-image:repeating-linear-gradient(112deg,rgba(168,188,218,0) 0 26px,rgba(168,188,218,.42) 27px 28.5px,rgba(168,188,218,0) 29.5px 62px);-webkit-mask-image:repeating-linear-gradient(202deg,transparent 0,#000 26px,#000 118px,transparent 144px,transparent 180px);mask-image:repeating-linear-gradient(202deg,transparent 0,#000 26px,#000 118px,transparent 144px,transparent 180px);animation:lrRainNear 1.7s linear infinite}
+.lr-rain::after{background-image:repeating-linear-gradient(112deg,rgba(168,188,218,0) 0 17px,rgba(168,188,218,.22) 17.5px 18.5px,rgba(168,188,218,0) 19px 41px);-webkit-mask-image:repeating-linear-gradient(202deg,transparent 0,#000 20px,#000 74px,transparent 96px,transparent 130px);mask-image:repeating-linear-gradient(202deg,transparent 0,#000 20px,#000 74px,transparent 96px,transparent 130px);background-position:31px 12px;animation:lrRainFar 2.6s linear infinite}
+@keyframes lrRainNear{from{transform:translate3d(0,0,0)}to{transform:translate3d(-134.86px,333.78px,0)}}
+@keyframes lrRainFar{from{transform:translate3d(0,0,0)}to{transform:translate3d(-97.4px,241.07px,0)}}
+.lr-rain.drz{opacity:.24}
+.lr-rain.drz::before{display:none}
+@media (prefers-reduced-motion:reduce){.lr-rain::before,.lr-rain::after{animation:none}}
 /* —— 體質包・聊天分頁載入：進房只抬最近 80 句，這顆小鍵翻更早的舊信 —— */
 #chMoreBtn{display:block;margin:4px auto 10px;padding:6px 16px;border-radius:999px;border:.5px solid rgba(255,255,255,.6);background:rgba(255,253,246,.78);color:var(--sr-leaf);font-size:11px;letter-spacing:.14em;font-family:'LXGW WenKai TC','Noto Serif TC',serif;cursor:pointer;box-shadow:0 1px 3px rgba(24,30,16,.07)}
 #chMoreBtn:disabled{opacity:.6}
@@ -1029,6 +1038,9 @@ html.ml #lrMoon .i-moon{display:none}
 html.ml #lrMoon .i-sun{display:block}
 /* 湖面漣漪：切換日夜時先讓夜色／晨光漫過整屋再換裝（JS 控 opacity） */
 #mlDip{position:fixed;inset:0;z-index:9996;pointer-events:none;background:#1A1D2E;opacity:0;transition:opacity .5s ease}
+/* 夜雨調光（雨絲二稿）：銀藍雨絲壓在靛夜上太亮會變刮痕，整層收到月光的亮度；毛毛雨再減半 */
+html.ml .lr-rain{opacity:.3}
+html.ml .lr-rain.drz{opacity:.16}
 /* ══════════════ 🌙 月湖 結束 ══════════════ */
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
@@ -3673,11 +3685,13 @@ async function changePassword() {
 // ---- 天氣 ----
 var WX={t:null,code:null}; // 目前天氣，給小人講話用
 function wxEmoji(c){if(c===0)return'☀️';if(c<=2)return'⛅';if(c===3)return'☁️';if(c<=48)return'🌫️';if(c>=95)return'⛈️';if((c>=71&&c<=77)||c===85||c===86)return'❄️';if(c>=51)return'🌧️';return'🌤️'}
-function wxRaining(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
+function wxRaining(c){return c!=null&&(c>=61&&c<=67||c>=80&&c<=82||c>=95)} // 真的在下：雨/陣雨/雷雨（2026/12/25 聖誕夜老婆報案「外面沒下雨」→毛毛雨降級分家）
+function wxDrizzle(c){return c!=null&&c>=51&&c<=57} // 毛毛雨：氣象模型常回報 0.2mm 這種體感不存在的雨，只給一層薄霧雨、不撐傘不蓋雨幕
 function wxPhrase(c,t){
   if(c==null)return'';
   if(c>=95)return'打雷天，我在家陪妳';
   if(wxRaining(c))return'外面在下雨，出門帶傘';
+  if(wxDrizzle(c))return'氣象台說有毛毛雨，介於有跟沒有之間';
   if((c>=71&&c<=77)||c===85||c===86)return'外面在下雪？！';
   if(c>=45&&c<=48)return'起霧了，慢慢走';
   if(c===3)return'雲蓋了厚被子';
@@ -3690,7 +3704,7 @@ function wxApply(){
   if(WX.code==null){chip.classList.remove('on');if(rain)rain.classList.remove('on');return}
   chip.textContent=wxEmoji(WX.code)+' 桃園 '+Math.round(WX.t)+'° · '+wxPhrase(WX.code,WX.t);
   chip.classList.add('on');
-  if(rain)rain.classList.toggle('on',wxRaining(WX.code));
+  if(rain){rain.classList.toggle('on',wxRaining(WX.code)||wxDrizzle(WX.code));rain.classList.toggle('drz',wxDrizzle(WX.code)&&!wxRaining(WX.code));}
 }
 function wxLoad(){
   try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');
@@ -4041,7 +4055,7 @@ function tpe(){
   var d=new Date(Date.now()+8*3600*1000);return{y:ry,m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
 function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c&&Date.now()-c.ts<45*60*1000)return c.code}catch(_){}return null}
-function isRain(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
+function isRain(c){return c!=null&&(c>=61&&c<=67||c>=80&&c<=82||c>=95)} // 只有真雨才讓冬雪讓位；毛毛雨(51-57)雪照下（跟 wxRaining 同步分家）
 function seasonOf(m){return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 var SEASONS={
   spring:{tint:'linear-gradient(180deg,rgba(244,180,197,.09),rgba(255,253,246,0) 55%)',g1:'rgba(244,180,197,.30)',g2:'rgba(175,194,143,.24)',en:'SPRING',zh:'春之結界',emo:['🌸','🌸','🌷'],n:8,o:.5,s:[12,19],dur:[11,18],rise:false},
