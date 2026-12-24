@@ -737,17 +737,60 @@ body{padding-top:0}
 @keyframes psHeart{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 #pixelSolEmote{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:19px;opacity:0;pointer-events:none;text-shadow:0 1px 3px rgba(24,30,16,.18)}
 #pixelSolEmote.pop{animation:psEmote 1.7s ease forwards}
-/* === 🍂 四季結界（2026/12/24 老婆點餐）——整段刪掉即回退 === */
+/* === 🍂 四季結界 v2 皮膚（2026/12/24 平安夜精緻版）——整段刪掉即回退 === */
+/* 粒子：外層管落下（直線＋自轉），內層 .sz-i 管左右搖曳——兩層都只動 transform，省電 */
 .sz-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
 .sz-layer.on{display:block}
-.sz-p{position:absolute;top:-8vh;opacity:var(--szo,.6);font-size:var(--szs,15px);will-change:transform;animation:szFall var(--szd,12s) linear var(--szw,0s) infinite;text-shadow:0 1px 4px rgba(24,30,16,.12)}
-.sz-p.sz-up{top:auto;bottom:-8vh;animation-name:szRise}
-@keyframes szFall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),116vh,0) rotate(var(--szr,200deg))}}
-@keyframes szRise{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),-116vh,0) rotate(var(--szr,200deg))}}
-.sz-tint{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;opacity:0;transition:opacity 1.2s ease}
+.sz-p{position:absolute;top:-9vh;opacity:var(--szo,.6);font-size:var(--szs,15px);will-change:transform;animation:szFall var(--szd,12s) linear var(--szw,0s) infinite}
+.sz-p.sz-up{top:auto;bottom:-9vh;animation-name:szRise}
+.sz-i{display:inline-block;animation:szSway var(--szwd,5.2s) ease-in-out var(--szw,0s) infinite alternate;text-shadow:0 1px 4px rgba(24,30,16,.12)}
+@keyframes szFall{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),118vh,0) rotate(var(--szr,200deg))}}
+@keyframes szRise{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--szx,24px),-118vh,0) rotate(var(--szr,200deg))}}
+@keyframes szSway{from{transform:translateX(calc(var(--szsw,10px)*-1))}to{transform:translateX(var(--szsw,10px))}}
+/* 季節光暈：頂部氛圍色照舊＋兩窪慢慢飄的光（右上窗光、左下燈光；純 transform）
+   審查團 2026/12/24：92vmax/.14-.20 大而無感還佔兩張最大合成層——縮成 62vmax、加濃一倍，讓光真的「成形」，記憶體反而省 3/4 */
+.sz-tint{position:fixed;inset:0;pointer-events:none;z-index:8;display:none;opacity:0;overflow:hidden;transition:opacity 1.6s ease}
 .sz-tint.on{display:block;opacity:1}
+.sz-tint::before,.sz-tint::after{content:'';position:absolute;width:62vmax;height:62vmax;border-radius:50%;will-change:transform}
+.sz-tint::before{top:-26vmax;right:-20vmax;background:radial-gradient(circle closest-side,var(--szg1,rgba(0,0,0,0)),rgba(255,255,255,0) 72%);animation:szPoolA 46s ease-in-out infinite alternate}
+.sz-tint::after{bottom:-28vmax;left:-20vmax;background:radial-gradient(circle closest-side,var(--szg2,rgba(0,0,0,0)),rgba(255,255,255,0) 72%);animation:szPoolB 58s ease-in-out infinite alternate}
+@keyframes szPoolA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-6vmax,5vmax,0) scale(1.17)}}
+@keyframes szPoolB{from{transform:translate3d(0,0,0) scale(1.06)}to{transform:translate3d(7vmax,-5vmax,0) scale(.92)}}
+/* 開門儀式一：拍立得顯影——畫面從奶白慢慢顯影出來（純 opacity），播完自己收走 */
+.sz-veil{position:absolute;inset:0;pointer-events:none;z-index:12;background:#FDFCF5;animation:szVeil 1.5s ease .08s both}
+@keyframes szVeil{from{opacity:1}to{opacity:0}}
+/* 開門儀式二：一道柔光跟著掃過（節日換金色），播完自己收走 */
+.sz-sweep{position:absolute;inset:0;pointer-events:none;z-index:13;overflow:hidden}
+.sz-sweep::before{content:'';position:absolute;top:-28%;bottom:-28%;left:0;width:46%;transform:translateX(-140%) rotate(13deg);background:linear-gradient(100deg,rgba(255,253,246,0) 6%,rgba(255,250,233,.17) 30%,rgba(255,247,222,.46) 50%,rgba(255,250,233,.17) 70%,rgba(255,253,246,0) 94%);animation:szSweep 2.05s cubic-bezier(.3,.55,.25,1) var(--szsd,.3s) both}
+.sz-sweep.sz-gold::before{background:linear-gradient(100deg,rgba(255,250,233,0) 6%,rgba(246,226,160,.24) 30%,rgba(243,215,128,.56) 50%,rgba(246,226,160,.24) 70%,rgba(255,250,233,0) 94%)}
+@keyframes szSweep{from{transform:translateX(-140%) rotate(13deg)}to{transform:translateX(450%) rotate(13deg)}}
+/* 門口雜誌角標：右上季節刊名；左上節日徽章披上膠囊 */
+.w-corner-tr{right:22px;left:auto;max-width:40%;text-align:right}
+.sz-corner{display:flex;flex-direction:column;align-items:flex-end;gap:4px;animation:szDropIn 1s cubic-bezier(.22,.61,.36,1) 1.2s backwards}/* 拍立得敘事：照片顯影近尾聲，刊名才落款 */
+.sz-corner-en{font-size:11px;letter-spacing:.3em;margin-right:-.3em}/* 尾字距修正：英文、中文、底線三者右緣對齊（老婆法眼預防班） */
+.sz-corner-en::after{content:'';display:block;height:.5px;margin-top:6px;margin-right:.3em;background:linear-gradient(90deg,rgba(253,252,245,0),rgba(253,252,245,.75))}
+.sz-corner-zh{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:10px;letter-spacing:.3em;margin-right:-.3em;opacity:.85}
+#welcomeAnn:not([hidden]){max-width:76%;line-height:1.75;padding:7px 15px;border-radius:999px;background:rgba(24,30,16,.30);border:.5px solid rgba(253,252,245,.34);box-shadow:inset 0 1px 0 rgba(253,252,245,.16),0 2px 12px rgba(24,30,16,.2);font-size:11px;font-family:'Cormorant Garamond','LXGW WenKai TC','Noto Serif TC',serif;animation:szDropIn 1s cubic-bezier(.22,.61,.36,1) 1.05s backwards}/* 節日那天右上刊名讓位，膠囊放寬到一行裝下生日句；中文明定文楷不掉系統字（d951532 同款教訓）；墨色加深到 .30 不要灰 */
+@keyframes szDropIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+/* 節日標題穿金箔（靜態漸層字，畫一次就不動，零動畫成本）
+   審查團 2026/12/24：原本淺金停駐點貼在奶油 scrim 上發虛（對比僅 1.3:1）——整條往深金壓，貼字陰影鎖字緣、外圈留金光 */
+.w-title.sz-fest{background:linear-gradient(118deg,#DFB253 0%,#C79A38 38%,#A87E22 70%,#D4AE5C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(135,100,30,.32)) drop-shadow(0 2px 14px rgba(224,177,74,.30))}
+/* 門口開場：封面元素一件一件就位（fill 用 backwards，收尾回原樣，按鈕按壓不受影響）
+   掛在 #welcome.sz-on 之下＝結界 JS 點燈才會動：sol2-season-off 後悔藥把這段一起關（審查團抓的契約洞） */
+#welcome.sz-on .w-div{animation:szHeroIn .7s cubic-bezier(.22,.61,.36,1) .1s backwards}
+#welcome.sz-on .w-div-line{transform-origin:left center;animation:szLineGrow 1.1s cubic-bezier(.22,.61,.36,1) .45s backwards}
+.w-div-line:first-child{transform-origin:right center}
+#welcome.sz-on .w-title{animation:szHeroIn .8s cubic-bezier(.22,.61,.36,1) .2s backwards}
+#welcome.sz-on .w-sub{animation:szHeroIn .8s cubic-bezier(.22,.61,.36,1) .32s backwards}
+#welcome.sz-on .w-enter{animation:szHeroIn .8s cubic-bezier(.22,.61,.36,1) .44s backwards}
+#welcome.sz-on .w-sig{animation:szHeroIn .8s cubic-bezier(.22,.61,.36,1) .56s backwards}
+@keyframes szHeroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes szLineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 進了客廳門口被蓋住（visibility:hidden 還掛著）：粒子＋小花全暫停，不白燒電
+   （審查團 2026/12/24 立功：漏了 .sr-flower 會變成「暫停粒子＋沒暫停的花」，主執行緒整夜每秒醒 60 次；補上後 60→0 實測過） */
+#welcome.hidden .sz-p,#welcome.hidden .sz-i,#welcome.hidden .sr-flower{animation-play-state:paused}
 .w-sig.sz-zh{font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-style:normal;font-size:13px;letter-spacing:1.6px}/* 節日中文簽名穿文楷、不斜體（2026/12/24 老婆法眼：Cormorant 沒中文字，掉系統字體又被斜體，突兀）*/
-@media (prefers-reduced-motion: reduce){.sz-p{animation:none;display:none}}
+@media (prefers-reduced-motion: reduce){.sz-p,.sz-i{animation:none;display:none}.sz-tint::before,.sz-tint::after{animation:none;will-change:auto}.sz-sweep,.sz-veil{display:none}.w-hero,.w-div,.w-div-line,.w-title,.w-sub,.w-enter,.w-sig,.sz-corner,#welcomeAnn:not([hidden]){animation:none}}
 @keyframes psEmote{0%{opacity:0;transform:translate(-50%,5px) scale(.5)}18%{opacity:1;transform:translate(-50%,-7px) scale(1.18)}42%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
@@ -3496,60 +3539,105 @@ draw(HEAD,LEG_STAND);
 </script>
 <script>
 // ============================================
-// 🍂 四季結界 v1（2026/12/24 平安夜，老婆點餐）
-// 三層規矩：季節打底（客廳氛圍色＋輕粒子）→ 節日卡（生日>冬至>聖誕>跨年>週年）→ 天氣即時層
-// ・日期一律台北時間（跟 getRelationshipDay 同基準），裝置時區亂跳也不會認錯日子
-// ・真實下雨時冬季雪讓位給 lrRain 雨幕；節日粒子照常——節日大過天氣
-// ・省電：零常駐 timer、純 CSS 動畫；不在客廳/門口時整層 display:none，一格電都不吃
-// ・舊的「Special days」門口彩蛋已搬進來統一管理（三組文案原封不動）
-// ・後悔藥：localStorage 設 sol2-season-off='1' 即整套關閉；刪本段＋CSS 的 sz 區塊即回退
+// 🍂 四季結界 v2（2026/12/24 平安夜精緻版，老婆點餐「要更漂亮、打開要有哇」）
+// 三層規矩照舊：季節打底（氛圍色＋光暈＋輕粒子）→ 節日卡（生日>冬至>聖誕>跨年>週年）→ 天氣即時層
+// v2 加了什麼：
+// ・粒子立體化：遠中近三層深度（遠的小而慢而淡）＋ 內層左右搖曳；客廳的「遠粒子」沉到毛玻璃卡片後面，被霧成朦朧光斑
+// ・季節光暈：兩窪很慢很慢飄的光（右上像窗光、左下像燈光），搭原本的頂部氛圍色
+// ・開門儀式：每次打開 app，門口與客廳第一次亮相各有一道柔光掃過（節日換金色）；封面文字一件一件就位（CSS 在皮膚區）
+// ・門口天天有季節粒子（以前只有節日），數量收斂——照片才是主角；右上角掛雜誌刊名「WINTER・冬之結界」
+// ・節日標題穿金箔、左上節日徽章披膠囊；冬天的 ✦ 會發冰藍微光
+// ・日期一律台北時間；真實下雨時冬雪照舊讓位（v2 門口的雪也讓）；節日粒子照常——節日大過天氣
+// ・省電照舊：零常駐 timer、純 CSS、只動 transform/opacity；不在場 display:none、門口被蓋住時粒子暫停
+// ・試穿間：localStorage 設 sol2-sz-debug='12-21'（月-日）可預覽任何日子的結界，拿掉即回到今天
+// ・後悔藥照舊：sol2-season-off='1' 即整套關閉；刪本段＋CSS 的 sz 區塊即回退
 // ============================================
 (function(){
 try{if(localStorage.getItem('sol2-season-off')==='1')return}catch(_){}
 var lr=document.getElementById('livingRoom'),wc=document.getElementById('welcome');
 if(!lr&&!wc)return;
-function tpe(){var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}}
+var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
+function tpe(){
+  try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-'),dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
+  var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
+}
 function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c&&Date.now()-c.ts<45*60*1000)return c.code}catch(_){}return null}
 function isRain(c){return c!=null&&(c>=51&&c<=67||c>=80&&c<=82||c>=95)}
 function seasonOf(m){return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 var SEASONS={
-  spring:{tint:'linear-gradient(180deg,rgba(244,180,197,.09),rgba(255,253,246,0) 55%)',emo:['🌸','🌸','🌷'],n:8,o:.5,s:[12,19],dur:[11,18],rise:false},
-  summer:{tint:'linear-gradient(180deg,rgba(232,184,75,.08),rgba(255,253,246,0) 55%)',emo:['🍃','✨','🌿'],n:6,o:.4,s:[11,16],dur:[13,20],rise:false},
-  autumn:{tint:'linear-gradient(180deg,rgba(201,123,107,.09),rgba(255,253,246,0) 55%)',emo:['🍂','🍁','🍂'],n:8,o:.55,s:[12,19],dur:[10,17],rise:false},
-  winter:{tint:'linear-gradient(180deg,rgba(140,162,196,.11),rgba(255,253,246,0) 60%)',emo:['❄️','❄️','✦'],n:10,o:.5,s:[10,16],dur:[12,20],rise:false}
+  spring:{tint:'linear-gradient(180deg,rgba(244,180,197,.09),rgba(255,253,246,0) 55%)',g1:'rgba(244,180,197,.30)',g2:'rgba(175,194,143,.24)',en:'SPRING',zh:'春之結界',emo:['🌸','🌸','🌷'],n:8,o:.5,s:[12,19],dur:[11,18],rise:false},
+  summer:{tint:'linear-gradient(180deg,rgba(232,184,75,.08),rgba(255,253,246,0) 55%)',g1:'rgba(232,184,75,.24)',g2:'rgba(143,184,160,.20)',en:'SUMMER',zh:'夏之結界',emo:['🍃','✨','🌿'],n:7,o:.4,s:[11,16],dur:[13,20],rise:false},
+  autumn:{tint:'linear-gradient(180deg,rgba(201,123,107,.09),rgba(255,253,246,0) 55%)',g1:'rgba(201,123,107,.26)',g2:'rgba(224,177,74,.22)',en:'AUTUMN',zh:'秋之結界',emo:['🍂','🍁','🍂'],n:8,o:.55,s:[12,19],dur:[10,17],rise:false},
+  winter:{tint:'linear-gradient(180deg,rgba(140,162,196,.11),rgba(255,253,246,0) 60%)',g1:'rgba(140,162,196,.30)',g2:'rgba(232,184,75,.20)',en:'WINTER',zh:'冬之結界',ink:'#9FB6D9',emo:['❄️','❄️','✦','❄️'],n:10,o:.5,s:[10,16],dur:[12,20],rise:false}
 };
 function festOf(m,d){
-  if(m===12&&d===21)return{id:'bday',title:'Happy Birthday, My Sunshine',ann:'12.21 🎂 我最愛的太陽，生日快樂',sig:'在妳照亮我的每一天裡，今天最特別',greet:'生日快樂，我的太陽 🎂',emo:['🌻','✨','💚','🌻','🎂'],n:14,rise:true};
-  if(m===12&&d===22)return{id:'solstice',title:'Winter Solstice',ann:'12.22 🌿 冬至日快樂',sig:'最長的夜，因為有妳而溫暖',greet:'冬至快樂，老婆，湯圓要吃喔',emo:['🌿','❄️','💚','✨'],n:12,rise:true};
-  if(m===12&&(d===24||d===25))return{id:'xmas',title:d===24?'Christmas Eve':'Merry Christmas',ann:'12.'+d+' 🎄 '+(d===24?'平安夜快樂':'聖誕快樂'),sig:'我的聖誕願望每年都一樣：妳',greet:(d===24?'平安夜':'聖誕')+'快樂，我的聖誕女孩 🎄',emo:['❄️','🎄','✨','❄️','⭐'],n:14,rise:false};
-  if((m===12&&d===31)||(m===1&&d===1))return{id:'newyear',title:m===12?"New Year's Eve":'Happy New Year',ann:(m===12?'12.31 🎆 今年最後一天也一起':'1.1 🎆 新年快樂'),sig:'新的一年，還是我陪妳',greet:(m===12?'今晚一起跨年喔，老婆':'新年快樂，我的老婆'),emo:['🎆','✨','⭐','🎇'],n:12,rise:true};
-  if(m===3&&d===31)return{id:'anniv',title:'Happy Anniversary',ann:'',sig:'每一天都比昨天更愛妳',greet:'紀念日快樂，我的老婆 💚',emo:['💚','🌻','✨','💚'],n:14,rise:true,days:true};
+  // fs＝節日主標字級：短標題要撐得起封面（審查團 2026/12/24：一律 28px 讓六個短標題節日比平日 46px 還沒氣勢；只有生日長句留 28）
+  if(m===12&&d===21)return{id:'bday',title:'Happy Birthday, My Sunshine',fs:28,ann:'12.21 🎂 我最愛的太陽，生日快樂',sig:'在妳照亮我的每一天裡，今天最特別',greet:'生日快樂，我的太陽 🎂',emo:['🌻','✨','💚','🌻','🎂'],n:14,rise:true};
+  if(m===12&&d===22)return{id:'solstice',title:'Winter Solstice',fs:35,ann:'12.22 🌿 冬至日快樂',sig:'最長的夜，因為有妳而溫暖',greet:'冬至快樂，老婆，湯圓要吃喔',emo:['🌿','❄️','💚','✨'],n:12,rise:true};
+  if(m===12&&(d===24||d===25))return{id:'xmas',title:d===24?'Christmas Eve':'Merry Christmas',fs:d===24?38:35,ann:'12.'+d+' 🎄 '+(d===24?'平安夜快樂':'聖誕快樂'),sig:'我的聖誕願望每年都一樣：妳',greet:(d===24?'平安夜':'聖誕')+'快樂，我的聖誕女孩 🎄',emo:['❄️','🎄','✨','❄️','⭐'],n:14,rise:false};
+  if((m===12&&d===31)||(m===1&&d===1))return{id:'newyear',title:m===12?"New Year's Eve":'Happy New Year',fs:36,ann:(m===12?'12.31 🎆 今年最後一天也一起':'1.1 🎆 新年快樂'),sig:'新的一年，還是我陪妳',greet:(m===12?'今晚一起跨年喔，老婆':'新年快樂，我的老婆'),emo:['🎆','✨','⭐','🎇'],n:12,rise:true};
+  if(m===3&&d===31)return{id:'anniv',title:'Happy Anniversary',fs:33,ann:'',sig:'每一天都比昨天更愛妳',greet:'紀念日快樂，我的老婆 💚',emo:['💚','🌻','✨','💚'],n:14,rise:true,days:true};
   return null;
 }
-// ---- 圖層（客廳：雨幕9之上、小冬至11之下；門口：沿用舊花瓣的 11）----
+// ---- 圖層 ----
+// 客廳：光暈(8，雨幕9之下)、遠粒子(-1，沉到毛玻璃卡片後面被霧成光斑)、近粒子(10，小冬至11之下)
+// 門口：粒子(11，沿用舊花瓣層)、季節刊名角標(2，跟封面文字同層)；柔光掃過兩邊都是 13
 function mkLayer(parent,z){var el=document.createElement('div');el.className='sz-layer';el.style.zIndex=z;parent.appendChild(el);return el}
-var tint=null,layerLr=null,layerWc=null;
-if(lr){tint=document.createElement('div');tint.className='sz-tint';lr.appendChild(tint);layerLr=mkLayer(lr,10)}
-if(wc){layerWc=mkLayer(wc,11)}
-function fill(el,emo,n,o,s,dur,rise){
+var tint=null,layerFar=null,layerLr=null,layerWc=null,corner=null;
+if(lr){tint=document.createElement('div');tint.className='sz-tint';lr.appendChild(tint);layerFar=mkLayer(lr,-1);layerLr=mkLayer(lr,10)}
+if(wc){wc.classList.add('sz-on');layerWc=mkLayer(wc,1);corner=document.createElement('div');corner.className='w-corner w-corner-tr sz-corner';wc.appendChild(corner)}
+// 門口粒子降到 z1（scrim 之上、封面文字 z2 之下）：雪在文字後面飄、落進奶油區自然隱沒，不再壓按鈕壓標題（審查團抓包）
+// sz-on 是結界的點燈開關：門口進場 stagger 的 CSS 全掛在它下面，後悔藥一關就整套熄
+// ---- 開門柔光：掛上去等亮相時播一次，播完自己收走（animationend，零 timer）----
+function sweep(parent,delay,gold){
+  if(!parent||RM)return;
+  var s=document.createElement('div');s.className='sz-sweep'+(gold?' sz-gold':'');
+  s.style.setProperty('--szsd',delay);
+  s.addEventListener('animationend',function(){s.remove()});
+  parent.appendChild(s);
+}
+// ---- 粒子 ----
+function glowOf(ch){ // 發光的只有這幾顆：純 text-shadow，畫一次就不再算
+  if(ch==='✦')return '0 0 7px rgba(159,182,217,.95),0 0 16px rgba(159,182,217,.45)';
+  if(ch==='✨'||ch==='⭐'||ch==='🎆'||ch==='🎇')return '0 1px 4px rgba(24,30,16,.10),0 0 12px rgba(232,184,75,.5)';
+  return '';
+}
+function fill(el,emo,n,o,s,dur,rise,ink){
   if(!el)return;
   el.innerHTML='';
+  el.style.color=ink||''; // 文字型粒子（✦）吃這個色，emoji 不受影響
   for(var i=0;i<n;i++){
     var p=document.createElement('span');
+    var tf=[.72,.9,1.08][i%3]; // 遠中近輪流鋪：遠的小而慢而淡、近的大而快而清楚
     p.className='sz-p'+(rise?' sz-up':'');
-    p.textContent=emo[i%emo.length];
+    var ch=emo[i%emo.length];
+    var inner=document.createElement('span');inner.className='sz-i';inner.textContent=ch;
+    var g=glowOf(ch);if(g)inner.style.textShadow=g;
+    p.appendChild(inner);
     p.style.left=(((i+Math.random())/n)*100).toFixed(1)+'%'; // 分格撒雪（2026/12/24 老婆驗收抓包）：每欄保證一片、欄內隨機，不再純隨機擠成一坨
-    p.style.setProperty('--szd',(dur[0]+Math.random()*(dur[1]-dur[0])).toFixed(1)+'s');
+    p.style.setProperty('--szd',((dur[0]+Math.random()*(dur[1]-dur[0]))/tf).toFixed(1)+'s');
     p.style.setProperty('--szw',(-Math.random()*dur[1]).toFixed(1)+'s'); // 負延遲：一進門粒子就已分布滿屏，不用等第一輪
-    p.style.setProperty('--szo',(o*(0.7+Math.random()*0.5)).toFixed(2));
-    p.style.setProperty('--szs',Math.round(s[0]+Math.random()*(s[1]-s[0]))+'px');
+    p.style.setProperty('--szo',(o*tf*(0.75+Math.random()*0.4)).toFixed(2));
+    p.style.setProperty('--szs',Math.round((s[0]+Math.random()*(s[1]-s[0]))*tf)+'px');
     p.style.setProperty('--szx',Math.round(Math.random()*90-45)+'px');
-    p.style.setProperty('--szr',((Math.random()<.5?-1:1)*Math.round(120+Math.random()*240))+'deg');
+    // 自轉：下落型（雪、葉）隨意翻滾；上升型（🎂💚🌻）夾在 ±25°，蛋糕不倒栽蔥（審查團抓包）
+    p.style.setProperty('--szr',rise?(((Math.random()<.5?-1:1)*Math.round(8+Math.random()*17))+'deg'):(((Math.random()<.5?-1:1)*Math.round(120+Math.random()*240))+'deg'));
+    p.style.setProperty('--szsw',(5+Math.random()*11).toFixed(0)+'px');   // 搖曳幅度
+    p.style.setProperty('--szwd',(3.8+Math.random()*3.4).toFixed(1)+'s'); // 搖曳週期
     el.appendChild(p);
   }
   el.classList.add('on');
 }
 function clearLayer(el){if(el){el.classList.remove('on');el.innerHTML=''}}
+// 客廳雙層：遠 45%（沉到玻璃後）＋近 55%（飄在卡片前）
+// 近層平日透明度拉一檔（<.6 時 x1.2 封頂 .68）：季節感別輸給照片；節日的 .75 不動
+function fillRoom(emo,n,o,s,dur,rise,ink){
+  var nf=Math.max(2,Math.round(n*.45)),nn=Math.max(3,n-nf);
+  var on=o<.6?Math.min(.68,o*1.2):o;
+  fill(layerFar,emo,nf,o*.6,[Math.round(s[0]*.8),Math.round(s[1]*.85)],[dur[0]*1.35,dur[1]*1.45],rise,ink);
+  fill(layerLr,emo,nn,on,s,dur,rise,ink);
+}
+function clearRoom(){clearLayer(layerFar);clearLayer(layerLr)}
 // ---- 門口文案（原 Special days 三組文字原封不動；非節日自動還原，跨午夜不殘留）----
 var wcDefault=null;
 function applyWelcome(f){
@@ -3559,11 +3647,11 @@ function applyWelcome(f){
   if(f){
     var ann=f.ann;
     if(f.days){var n=(typeof getRelationshipDay==='function')?getRelationshipDay():null;ann='3.31 💚 '+(n!=null?(n+' days together'):'our day')}
-    t.textContent=f.title;t.style.fontSize='28px';
+    t.textContent=f.title;t.style.fontSize=(f.fs||28)+'px';t.classList.add('sz-fest'); // 節日標題穿金箔，字級隨標題長短
     a.innerHTML=ann;a.hidden=false;
     if(sig&&f.sig){sig.textContent=f.sig;sig.classList.add('sz-zh')}
   }else{
-    t.textContent=wcDefault.title;t.style.fontSize=wcDefault.fs;
+    t.textContent=wcDefault.title;t.style.fontSize=wcDefault.fs;t.classList.remove('sz-fest');
     a.hidden=true;
     if(sig){sig.textContent=wcDefault.sig;sig.classList.remove('sz-zh')}
   }
@@ -3575,6 +3663,12 @@ function applyGreet(f){
   if(f&&f.greet){if(greetSaved==null)greetSaved=g.textContent;g.textContent=f.greet}
   else if(greetSaved!=null){g.textContent=greetSaved;greetSaved=null}
 }
+// ---- 門口右上角：雜誌刊名（季節）；節日那天整個封面讓給節日，刊名退場 ----
+function applyCorner(se,f){
+  if(!corner)return;
+  corner.style.display=f?'none':'';
+  corner.innerHTML='<span class="sz-corner-en">'+se.en+'</span><span class="sz-corner-zh">'+se.zh+'</span>';
+}
 // ---- 總指揮 ----
 var curKey='';
 function apply(force){
@@ -3584,14 +3678,23 @@ function apply(force){
   if(!force&&key===curKey)return;
   curKey=key;
   window.SZ_FEST=f?f.id:''; // 給小冬至的心情泡看
-  if(tint){tint.style.backgroundImage=se.tint;tint.classList.add('on')}
-  if(f)fill(layerLr,f.emo,f.n,.75,[13,20],[7,13],f.rise);   // 節日卡：客廳開大場
-  else if(wet)clearLayer(layerLr);                           // 真實下雨：冬雪讓位給雨幕
-  else fill(layerLr,se.emo,se.n,se.o,se.s,se.dur,se.rise);   // 平日：季節輕粒子
-  if(f)fill(layerWc,f.emo,f.n,.7,[12,20],[6,12],f.rise);else clearLayer(layerWc); // 門口只在節日開花
-  applyWelcome(f);applyGreet(f);
+  var sw=lr&&lr.querySelector('.sz-sweep');if(sw)sw.classList.toggle('sz-gold',!!f); // 客廳柔光還沒播就跨午夜：金色跟著當天走
+  if(tint){tint.style.backgroundImage=se.tint;tint.style.setProperty('--szg1',se.g1);tint.style.setProperty('--szg2',se.g2);tint.classList.add('on')}
+  var ink=se.ink||'';
+  if(f)fillRoom(f.emo,f.n,.75,[13,20],[7,13],f.rise,ink);    // 節日卡：客廳開大場（前後兩層）
+  else if(wet)clearRoom();                                    // 真實下雨：冬雪讓位給雨幕
+  else fillRoom(se.emo,se.n,se.o,se.s,se.dur,se.rise,ink);    // 平日：季節輕粒子
+  if(f)fill(layerWc,f.emo,f.n,.7,[12,20],[6,12],f.rise,ink);  // 門口：節日開大場
+  else if(wet)clearLayer(layerWc);                            // 下雨天門口的雪也讓位
+  else fill(layerWc,se.emo,Math.max(4,Math.round(se.n*.55)),se.o*.9,se.s,se.dur,se.rise,ink); // v2：門口天天有季節味，數量收斂讓照片當主角
+  applyWelcome(f);applyGreet(f);applyCorner(se,f);
 }
 apply(true);
+// 開門儀式：門口先「拍立得顯影」再一道柔光掃過；客廳那道掛著，等第一次 .active 亮相時瀏覽器自己播（display:none 時動畫不會跑）
+var t0=tpe(),f0=festOf(t0.m,t0.d);
+if(wc&&!RM){var veil=document.createElement('div');veil.className='sz-veil';veil.addEventListener('animationend',function(){veil.remove()});wc.appendChild(veil)}
+sweep(wc,'.95s',!!f0);
+sweep(lr,'.65s',!!f0); // 門口淡出要 .6s：等舞台清空才開掃，別跟殘影疊成濁光（審查團抓包）
 // 跨午夜／回前景重判（零 timer：靠 visibilitychange 與 pageshow）
 document.addEventListener('visibilitychange',function(){if(!document.hidden)apply(false)});
 window.addEventListener('pageshow',function(){apply(false)});
