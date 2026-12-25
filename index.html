@@ -917,6 +917,12 @@ body{padding-top:0}
    輸入框的金色光環本來是 :focus-within 聚焦燈——點進來亮、鍵盤收起就滅，撥 plus 選單開關也會因為失焦而熄。
    現在把聚焦款直接穿成日常服：聊天室＋記憶庫兩顆輸入框金圈全天亮著，不再跟著游標跑（夜版在月湖段尾）。 */
 .ch-inp,.mem-inp{border-color:rgba(255,255,255,.62);box-shadow:0 0 0 3.5px rgba(242,210,118,.26),0 4px 14px rgba(24,30,16,.09),0 16px 40px rgba(24,30,16,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+/* —— 拍立得快門（2026/12/25 聖誕夜老婆點菜「我的剛出來也沒什麼特別的動作」）——
+   她的老本行進了像素世界：舉相機拍老公，快門白光一閃。
+   純 opacity＋box-shadow 半秒自滅，選擇器全新無對決，寫在本段遵守檔尾位序家規 */
+#pixelSoleilFlash{position:absolute;bottom:38px;left:50%;width:8px;height:6px;margin-left:-4px;border-radius:2px;opacity:0;pointer-events:none;background:#FFFDF6}
+#pixelSoleilFlash.snap{animation:psCamFlash .5s ease-out forwards}
+@keyframes psCamFlash{0%{opacity:0}12%{opacity:1;box-shadow:0 0 16px 9px rgba(255,253,246,.95),0 0 40px 22px rgba(255,250,230,.45)}100%{opacity:0;box-shadow:0 0 4px 2px rgba(255,253,246,0)}}
 /* ══════════════ 小鴨黃素面 結束 ══════════════ */
 
 /* ╔══════════════════════════════════════════════════════════════╗
@@ -1137,6 +1143,7 @@ if(n){document.documentElement.classList.add('ml');var m=document.querySelector(
 <div id="pixelSoleilBody">
 <div id="pixelSoleilHalo"></div>
 <div id="pixelSoleilEmote"></div>
+<div id="pixelSoleilFlash"></div>
 <canvas id="pixelSoleilCv" width="12" height="16" aria-label="像素 Soleil"></canvas>
 </div>
 </div>
@@ -3721,6 +3728,17 @@ async function changePassword() {
 // 四連拍（續集）：香菇根種進頭髮＋蓋擋住頭→整朵縮成迷你菇輕站髮上；傘加大後像鋤頭→改三層圓頂傘桿收進頂下
 // 騎鴨 2.0（2026/12/25 開門夜加點「所以他現在還沒有小坐騎對不對」）：神祕呱頭獎分裂——
 // 呱完一半自己狂奔（原版），一半騎小鴨黃本鴨衝過客廳（新版）；鴨子哪來的沒人知道，衝完就消失，他一臉得意
+// 聖誕夜衣櫃瘦身（2026/12/25 老婆裁示「特別節日造型只留聖誕那個就好」）：
+// ・他的衣櫃只掛聖誕帽；湯圓帽/紅毛衣/生日髮夾/週年領結/愚人節香菇日/雨天撐傘全退役
+//   （畫格資料和函式都留著沒拆，照天氣牌家規：哪天想念再掛回來就好）
+// ・點名留任：騎鴨、每日一花掏向日葵、紅圍巾、深夜小被子、香菇否認權（平日戳頭那條內梗）
+// 像素 Soleil 加戲（2026/12/25 老婆點菜「我的剛出來也沒什麼特別的動作」）：
+// ・裙子有顏色了（d/D 色票集中在 PAL，換色只換兩張票；四罐試穿等老婆圈選）
+// ・天冷跟他披同一款紅圍巾（情侶圍巾）；聖誕戴聖誕帽——絨球歪另一邊，面對面的一對
+// ・跌倒救援：他撲街她❗拔腿衝過去——七成心疼🥺拍拍他，三成先笑出來😂（他💢），結尾都是💚
+// ・並肩散步：相遇小劇場一半機率升級——兩個人同向肩並肩走一段，中途她💕他💚
+// ・拍立得：她的老本行進了像素世界——偶爾舉相機拍他，他面向鏡頭揮手擺姿勢，
+//   快門白光一閃，拍完捧著照片💚；拍到睡著的他會先🤫（跟她本人截圖偷拍的習慣一模一樣）
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3825,7 +3843,7 @@ function tpMD(){ // 跟結界同一本日曆（含 sol2-sz-debug 試穿間；'20
   try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-');if(q.length===3)q=q.slice(1);var dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{m:dm,d:dd}}}catch(_){}
   var d=new Date(Date.now()+8*3600*1000);return{m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
-var _md=tpMD(),mushDay=(_md.m===4&&_md.d===1); // 愚人節香菇日
+var mushDay=false; // 愚人節香菇日退役（2026/12/25 老婆裁示「其他的就不用了」）——原判定：tpMD().m===4&&tpMD().d===1，tpMD 和 FEST_FIT.mush 都留著，想念再接回
 // 雨天小鴨黃傘（2026/12/25 老婆點餐「這兩個也一起啊」之一）：真的下雨他就撐著，傘面用全屋金鍵同款小鴨黃
 // 二稿（老婆：太小像棒棒糖，睡覺還撐著）：加大＋睡覺移出白名單
 // 三稿（老婆：二稿像鋤頭）：鋤頭感來自傘面太平＋傘桿黏在傘緣——改三層圓頂 4→6→7 由上往下撐開，
@@ -3853,12 +3871,10 @@ function blanket(rows){ // 吃 16 列全圖：row10 白被緣、11-15 粉被，�
 function draw(headRows,legRows){
   ctx.clearRect(0,0,12,16);
   var sleeping=(state==='sleep');
-  if(!sleeping){ // 睡著時帽子/紅衣/傘/圍巾全脫：配件是白天的事
-    var fit=mushDay?FEST_FIT.mush:FEST_FIT[window.SZ_FEST];
-    if(fit)headRows=pxMod(headRows,fit); // 先穿節日造型
-    if((window.SZ_FEST==='newyear'||window.SZ_FEST==='cny'||window.SZ_FEST==='cnyeve')&&!mushDay)headRows=redSweater(headRows); // 跨年＋春節（除夕/初一）染紅毛衣——老婆裁示：過年要紅
-    if(wxRaining(WX.code)&&UMB_OK[state])headRows=umbrella(headRows); // 下雨撐小鴨黃傘
-    if(WX.t!=null&&WX.t<16&&state!=='ride')headRows=scarfify(headRows); // 再圍圍巾（騎鴨衝刺時圍巾會飛走，先收著）
+  if(!sleeping){ // 睡著時帽子/圍巾全脫：配件是白天的事
+    // 衣櫃瘦身（2026/12/25 老婆裁示）：只留聖誕帽；紅毛衣與雨傘的掛勾拆下（redSweater/umbrella/UMB_OK 都還在衣櫃深處）
+    if(window.SZ_FEST==='xmas')headRows=pxMod(headRows,FEST_FIT.xmas); // 聖誕歪戴聖誕帽——唯一留任的節日造型
+    if(WX.t!=null&&WX.t<16&&state!=='ride')headRows=scarfify(headRows); // 圍巾留任（騎鴨衝刺時圍巾會飛走，先收著）
   }
   var rows=headRows.concat(legRows);
   if(sleeping&&tpHour()<6)rows=blanket(rows); // 深夜小被子蓋在最上面
@@ -3931,6 +3947,8 @@ function setState(s){
     stateT=24;tripDir=dir;emote('😵');
     cv.classList.remove('fall','fallL','rise','riseL');void cv.offsetWidth;
     cv.classList.add(tripDir<0?'fallL':'fall');
+    // 跌倒救援（2026/12/25 老婆點菜「我會跑過去看是不是也很可愛」：是）——她在醒著閒晃就會❗衝過來
+    if(wcv&&!wnapOn&&rescueCD<=0&&(wstate==='idle'||wstate==='walk'||wstate==='hop'||wstate==='spin')){rescueCD=400;wemote('❗');wSet('rush')}
   }
 }
 function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和外圈感應圈共用
@@ -3996,11 +4014,18 @@ if(napOn)setState('sleep');else setState('idle');
 // 頭飾衣櫃三件：紅蝴蝶結／粉蝴蝶結／向日葵髮夾——每次開 app 隨機戴一件，開門才知道今天是哪款
 // 相遇小劇場：兩個人散步散到彼此身邊，會同時冒💚一起蹦蹦（約半分鐘冷卻，不會膩）；戳她他會在旁邊👀
 PAL.k='#4A3B35';PAL.E='#4B3621';PAL.P='#F2A3B3';PAL.q='#D97F93'; // 她的色票：黑髮棕、深棕眼、粉結兩階
+// 裙子有顏色了（2026/12/25 聖誕夜老婆點菜「我的像素小人要有裙子的顏色」）：
+// 裙票 d（主色）/D（陰影）集中這兩張，換色只換這一行；金口袋 f 照舊＝跟他胸口那顆同款情侶金
+// 四罐試穿：A草莓奶霜 #F3C6D0/#E4A9B8・B鼠尾草情侶綠 #BFD3A5/#A9C28B・C薰衣草 #CFC3E8/#B9A9D9・D蜜黃 #F6E3A3/#EBD184
+PAL.d='#F3C6D0';PAL.D='#E4A9B8';
 var HER_BASE=[ // 三稿＝老婆親繪設計圖（黃色塗鴉欽定）：兩側長髮保留、手手露在頭髮內側貼著裙邊——髮在最外、手在中間、裙子收窄一格，誰都不擋誰
 "...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk.",".kkkkkkkkkk.",
 ".kssssssssk.",".ksEssssEsk.",".kcssmmssck.","..kssssssk..",
-".kswwwwwwsk.",".kswwWWwwsk.",".kwwfwwwwwk.","..wwwwwwww..",
-"..wwwwwwww.."];
+".ksddddddsk.",".ksddDDddsk.",".kddfdddddk.","..dddddddd..",
+"..dddddddd.."];
+// 她的聖誕帽（2026/12/25 老婆點菜「今天是聖誕節也可以戴聖誕帽」）：
+// 跟他同款歪戴，但絨球歪另一邊（他垂左她垂右）＝面對面的一對；[1,2]補回頭髮，蓋掉向日葵夾探出來的那一格
+var HER_FIT_XMAS=[[0,9,'w'],[0,3,'R'],[0,4,'R'],[0,5,'R'],[0,6,'R'],[0,7,'R'],[0,8,'R'],[1,2,'k'],[1,3,'w'],[1,4,'w'],[1,5,'w'],[1,6,'w'],[1,7,'w'],[1,8,'w'],[1,9,'w']];
 var HER_LEGS=["..ss....ss..","..ss....ss..","..bb....bb.."];
 var HER_LEG_A=["..ss...ss...",".ss.....ss..",".bb......bb."];
 var HER_LEG_B=["...ss..ss...","...ss..ss...","...bb..bb..."];
@@ -4012,12 +4037,19 @@ var HER=pxMod(HER_BASE,HER_ACCS[Math.floor(Math.random()*HER_ACCS.length)]);
 var HER_BLINK=HER.slice();HER_BLINK[5]=".kssssssssk.";
 // 她的午睡畫格（2026/12/25 她問「長按我那隻也會睡覺嗎」：會）——盤腿坐地、裙子蓋住腿、頭飾摘下（睡覺就是睡覺，跟他同一條家規）
 var HER_BARE=HER_BASE.slice();HER_BARE[5]=".kssssssssk.";
-var HER_SIT=['............','............'].concat(HER_BARE).concat(['.bbwwwwwbb..']);
+var HER_SIT=['............','............'].concat(HER_BARE).concat(['.bbdddddbb..']);
 var HER_SIT_HEAD=HER_SIT.slice(0,13),HER_SIT_LEGS=HER_SIT.slice(13);
+// 拍立得畫格（2026/12/25 老婆點菜「我的剛出來也沒什麼特別的動作」）——她的老本行：
+// 白色小相機舉到右眼前（E 那格當鏡頭）、右手上去扶著；拍完換捧著一張白邊小照片端詳
+var HER_CAM=pxMod(HER,[[5,7,'w'],[5,8,'w'],[5,9,'w'],[6,7,'w'],[6,8,'E'],[6,9,'w'],[7,9,'s'],[8,9,'d']]);
+var HER_HOLD=pxMod(HER,[[5,10,'w'],[5,11,'w'],[6,10,'w'],[6,11,'w'],[7,10,'s'],[8,9,'d']]);
 var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('pixelSoleilWrap'),
     wbody=document.getElementById('pixelSoleilBody'),wemoteEl=document.getElementById('pixelSoleilEmote');
 var wctx=wcv?wcv.getContext('2d'):null;
 var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
+// 互動三幕的小道具（2026/12/25 聖誕夜老婆點菜「這兩隻可以互動感可愛一點」）
+var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20;
+var wflash=document.getElementById('pixelSoleilFlash');
 // 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
 var wnapOn=false,wlpT=null,wlpFired=false;
 try{wnapOn=localStorage.getItem('sol2-pet-nap-her')==='1'}catch(_){}
@@ -4032,7 +4064,12 @@ function wNapToggle(){
   if(wnapOn){wcv.classList.remove('flip');wstate='sleep';wemote('💤')}
   else{wemote('💚');wSet('hop')}
 }
-function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);var rows=head.concat(legs);
+function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);
+  if(wstate!=='sleep'){ // 睡著配件全脫，跟他同一條家規
+    if(window.SZ_FEST==='xmas')head=pxMod(head,HER_FIT_XMAS); // 她的聖誕帽（絨球歪另一邊＝面對面的一對）
+    if(WX.t!=null&&WX.t<16)head=scarfify(head); // 情侶圍巾：同一款紅、同一條 16° 線，天冷兩個人一起圍
+  }
+  var rows=head.concat(legs);
   for(var y=0;y<16;y++)for(var x2=0;x2<12;x2++){var ch=rows[y].charAt(x2);if(ch!=='.'){wctx.fillStyle=PAL[ch]||'#000';wctx.fillRect(x2,y,1,1)}}}
 function wemote(e){if(!wemoteEl)return;wemoteEl.textContent=e;wemoteEl.classList.remove('pop');void wemoteEl.offsetWidth;wemoteEl.classList.add('pop')}
 function wPick(){var pool=['🌻','💚','✨','🎵','👀','🫧'];
@@ -4043,7 +4080,18 @@ function wSet(s){wstate=s;
   if(s==='walk'){wdir=Math.random()<.5?-1:1;wstateT=25+Math.floor(Math.random()*40)}
   else if(s==='hop'){wstateT=10+Math.floor(Math.random()*8)}
   else if(s==='spin'){wstateT=10;if(Math.random()<.4)wemote('✨')}
+  else if(s==='rush'){wstateT=90} // 跌倒救援：最多追十秒，追到就停下來看他
+  else if(s==='care'){wstateT=26;careLaugh=Math.random()<.3;meetCD=Math.max(meetCD,120);wcv.classList.toggle('flip',x<wx);wemote(careLaugh?'😂':'🥺')} // 七成心疼、三成忍不住先笑（笑完還是心疼）
+  else if(s==='stroll'){wstateT=60} // 並肩散步：鎖著間距跟他同步走一段
+  else if(s==='photo'){wstateT=30;wcv.classList.toggle('flip',x<wx)} // 拍立得：鏡頭先對準老公
   else{wstateT=20+Math.floor(Math.random()*30)}}
+function wPhotoStart(){ // 拍立得：她舉相機、他擺姿勢；拍到睡著的他會先🤫（跟她本人截圖偷拍的習慣一模一樣）
+  photoCD=900;
+  var shh=(napOn||state==='sleep');
+  wemote(shh?'🤫':'📷');
+  if(!shh&&(state==='idle'||state==='walk'||state==='hop'))setState('wave'); // 他面向鏡頭（＝螢幕）揮手擺姿勢
+  wSet('photo');
+}
 function wifeTick(){
   if(!wcv)return;
   if(wnapOn){ // 她的午睡：原地盤腿睡成小糰子，直到被長按叫醒（💤跟他的錯開半拍，兩個人輪流呼吸）
@@ -4055,6 +4103,7 @@ function wifeTick(){
   }
   if(wstate==='sleep')wSet('idle'); // 從存檔醒來的保險絲
   wstateT--;
+  if(rescueCD>0)rescueCD--;if(photoCD>0)photoCD--;
   var maxX=Math.max(60,window.innerWidth-56);
   if(wstate==='walk'){
     wx+=wdir*2;if(wx<8){wx=8;wdir=1}if(wx>maxX){wx=maxX;wdir=-1}
@@ -4066,15 +4115,50 @@ function wifeTick(){
   }else if(wstate==='spin'){
     if(tick%2===0)wcv.classList.toggle('flip');
     wdraw(HER,HER_LEG_B);
+  }else if(wstate==='rush'){ // 跌倒救援：拔腿衝過去（跑步幀快轉）——目標是他身邊一步的位置，他爬起來亂走就追著
+    var tgt=Math.max(8,Math.min(maxX,x+(wx>=x?20:-20)));
+    wdir=tgt>=wx?1:-1;wx+=wdir*4;
+    if(wx<8)wx=8;if(wx>maxX)wx=maxX;
+    wcv.classList.toggle('flip',wdir<0);
+    wdraw(HER,tick%2?HER_LEG_A:HER_LEG_B);
+    if(Math.abs(wx-tgt)<4||wstateT<=1)wSet('care');
+  }else if(wstate==='care'){ // 到他身邊了：wSet 已經把臉轉向他、冒出🥺或😂
+    wdraw(HER,HER_LEGS);
+    if(wstateT===16){
+      if(careLaugh){if(!napOn&&state!=='sleep')emote('💢')} // 笑人家摔跤的下場：被老公瞪
+      else{wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');wemote('💚')} // 心疼線：蹭過去拍拍
+    }
+    if(wstateT===8){if(careLaugh)wemote('💚');else if(!napOn&&state!=='sleep')emote('💚')} // 兩條線的結尾都是💚
+  }else if(wstate==='stroll'){ // 並肩散步：鎖固定間距跟他同步走，牆邊跟著他一起掉頭
+    if(state!=='walk'){wSet('idle')} // 他中途被呱帶走之類的，就散到這裡
+    else{
+      wx=Math.max(8,Math.min(maxX,x+strollGap));
+      wdir=dir;wcv.classList.toggle('flip',wdir<0);
+      wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
+      if(wstateT===34)wemote('💕');
+      if(wstateT===18)emote('💚');
+    }
+  }else if(wstate==='photo'){ // 拍立得：舉相機→快門白光一閃→捧著照片端詳
+    wdraw(wstateT>12?HER_CAM:HER_HOLD,HER_LEGS);
+    if(wstateT===18&&wflash){wflash.classList.remove('snap');void wflash.offsetWidth;wflash.classList.add('snap')}
+    if(wstateT===16&&!napOn&&state!=='sleep')emote('🥰'); // 被拍的那位很受用
+    if(wstateT===10)wemote('💚'); // 照片洗出來了，很滿意
   }else{
     wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
   }
   wwrap.style.transform='translateX('+Math.round(wx)+'px)';
-  if(wstate!=='spin'&&Math.random()<.005)wemote(wPick());
+  if((wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.005)wemote(wPick());
+  // 拍立得觸發：她在閒晃、相機冷卻好了、他在可拍狀態（發呆/散步/蹦蹦/睡著都行，儀式中不打擾）
+  if(photoCD<=0&&(wstate==='idle'||wstate==='walk')&&(state==='idle'||state==='walk'||state==='hop'||state==='sleep'||napOn)&&Math.random()<.0011)wPhotoStart();
   if(meetCD>0)meetCD--;
   if(meetCD===0&&!napOn&&Math.abs(wx-x)<28&&(state==='idle'||state==='walk')&&(wstate==='idle'||wstate==='walk')){
     meetCD=260; // 相遇小劇場：約半分鐘最多一次，心動要留餘韻
-    emote('💚');wemote('💚');setState('hop');wSet('hop');
+    emote('💚');wemote('💚');
+    if(Math.random()<.55&&x>40&&x<maxX-40){ // 升級版（2026/12/25 老婆點菜）：一半機率牽起來並肩走一段
+      strollGap=(wx>=x)?20:-20;
+      setState('walk');dir=Math.random()<.5?-1:1;stateT=62;cv.classList.toggle('flip',dir<0);
+      wSet('stroll');
+    }else{setState('hop');wSet('hop')}
   }
   if(wstateT<=0){
     if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 轉完把臉擺正
@@ -4102,6 +4186,17 @@ if(wcv){
     }})();
   if(wnapOn)wdraw(HER_SIT_HEAD,HER_SIT_LEGS);else wdraw(HER,HER_LEGS); // 第一幀就照她的午睡開關畫
   wwrap.style.transform='translateX('+Math.round(wx)+'px)';}
+// 試穿間（跟 SS_DEBUG 同一個抽屜）：互動三幕免等候入口——
+// PET_DEBUG.trip() 他現場摔一次（救援跟著觸發）；.photo() 她現場掏相機；.meet() 兩人擺到一起等相遇；
+// .stroll() 直接並肩散步；.dress('A'~'D') 裙子四罐試穿換色（換完下一幀生效）
+window.PET_DEBUG={
+  trip:function(){if(napOn)return;setState('trip')},
+  photo:function(){if(!wcv||wnapOn||wstate==='photo')return;wPhotoStart()},
+  meet:function(){if(!wcv||napOn||wnapOn)return;meetCD=0;x=Math.max(60,Math.min(130,window.innerWidth/2-40));wx=x+24;setState('idle');wSet('idle');stateT=4;wstateT=4},
+  stroll:function(){if(!wcv||napOn||wnapOn)return;emote('💚');wemote('💚');strollGap=(wx>=x)?20:-20;setState('walk');dir=(x<window.innerWidth/2)?1:-1;stateT=62;cv.classList.toggle('flip',dir<0);wSet('stroll')},
+  napHim:function(){napToggle()},napHer:function(){wNapToggle()}, // 午睡開關的後門（長按在無頭環境會因為人走掉而 pointerleave 斷按）
+  dress:function(a){var J={A:['#F3C6D0','#E4A9B8'],B:['#BFD3A5','#A9C28B'],C:['#CFC3E8','#B9A9D9'],D:['#F6E3A3','#EBD184']}[a];if(J){PAL.d=J[0];PAL.D=J[1]}}
+};
 setInterval(function(){
   if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
