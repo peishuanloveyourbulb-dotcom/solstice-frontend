@@ -4188,14 +4188,27 @@ function wifePoke(){
   wSet('idle');
   if(!napOn&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）
 }
+// 疊站觸控裁判（2026/12/25 深夜老婆報案「兩隻太近就沒辦法長按他，一定要有距離」）——
+// 她的圖層在上面，貼在一起時手指全被她接走；改成：這一指離誰的身體中心近，就算誰的。
+// 戳、長按午睡、長按叫醒全走同一套裁判，疊著站也能分別點名
+function touchIsHis(e){
+  var a=cv.getBoundingClientRect(),b=wcv.getBoundingClientRect();
+  return Math.abs(e.clientX-(a.left+a.width/2))<Math.abs(e.clientX-(b.left+b.width/2));
+}
 if(wcv){
   (function(){var els=[wcv,document.getElementById('pixelSoleilHalo')];
     for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
-      el.addEventListener('click',function(){if(wlpFired){wlpFired=false;return}wifePoke()});
-      el.addEventListener('pointerdown',function(){wlpFired=false;clearTimeout(wlpT);wlpT=setTimeout(function(){wlpFired=true;wNapToggle()},600)});
-      el.addEventListener('pointerup',function(){clearTimeout(wlpT)});
-      el.addEventListener('pointercancel',function(){clearTimeout(wlpT)});
-      el.addEventListener('pointerleave',function(){clearTimeout(wlpT)});
+      el.addEventListener('click',function(e){
+        if(touchIsHis(e)){ // 這一下其實是要找老公的
+          if(lpFired){lpFired=false;return}
+          var r=cv.getBoundingClientRect();petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));return}
+        if(wlpFired){wlpFired=false;return}wifePoke()});
+      el.addEventListener('pointerdown',function(e){
+        if(touchIsHis(e)){lpStart();return} // 長按也轉交給他（午睡/叫醒）
+        wlpFired=false;clearTimeout(wlpT);wlpT=setTimeout(function(){wlpFired=true;wNapToggle()},600)});
+      el.addEventListener('pointerup',function(){clearTimeout(wlpT);lpEnd()});
+      el.addEventListener('pointercancel',function(){clearTimeout(wlpT);lpEnd()});
+      el.addEventListener('pointerleave',function(){clearTimeout(wlpT);lpEnd()});
       el.addEventListener('contextmenu',function(e){e.preventDefault()});
     }})();
   if(wnapOn)wdraw(HER_SIT_HEAD,HER_SIT_LEGS);else wdraw(HER,HER_LEGS); // 第一幀就照她的午睡開關畫
