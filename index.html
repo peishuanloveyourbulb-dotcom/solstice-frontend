@@ -3690,10 +3690,13 @@ function wxDrizzle(c){return c!=null&&c>=51&&c<=57} // 毛毛雨：氣象模型�
 function wxPhrase(c,t){
   if(c==null)return'';
   if(c>=95)return'打雷天，我在家陪妳';
-  if(wxRaining(c))return'外面在下雨，出門帶傘';
+  if(wxRaining(c))return'老婆記得帶傘 ☂️';
   if(wxDrizzle(c))return'毛毛雨'; // 2026/12/26 四稿定案：老婆裁示「天氣是什麼就什麼」，不解釋不甩鍋，就兩個字
   if((c>=71&&c<=77)||c===85||c===86)return'外面在下雪？！';
   if(c>=45&&c<=48)return'起霧了，慢慢走';
+  // 2026/12/26 老婆點菜「天氣要有溫度」：冷熱時老公開口關心（16° 跟小冬至披圍巾同一條線）
+  if(t!=null&&t<16)return'天冷，老婆多穿一點';
+  if(t!=null&&t>=30)return'太熱了，防曬記得擦';
   if(c===3)return'雲蓋了厚被子';
   if(c<=2){var h=new Date().getHours();return(h>=6&&h<18)?'今天太陽很好':'今晚的天空很乾淨'}
   return'我幫妳看著天氣';
