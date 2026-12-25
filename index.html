@@ -3996,10 +3996,10 @@ if(napOn)setState('sleep');else setState('idle');
 // 頭飾衣櫃三件：紅蝴蝶結／粉蝴蝶結／向日葵髮夾——每次開 app 隨機戴一件，開門才知道今天是哪款
 // 相遇小劇場：兩個人散步散到彼此身邊，會同時冒💚一起蹦蹦（約半分鐘冷卻，不會膩）；戳她他會在旁邊👀
 PAL.k='#4A3B35';PAL.E='#4B3621';PAL.P='#F2A3B3';PAL.q='#D97F93'; // 她的色票：黑髮棕、深棕眼、粉結兩階
-var HER_BASE=[
+var HER_BASE=[ // 二稿（老婆三連法眼：比較胖＋手手呢）：長髮改撥單邊垂右肩（左手還原、裙寬回到跟他同規格），髮尾垂到腰
 "...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk.",".kkkkkkkkkk.",
 ".kssssssssk.",".ksEssssEsk.",".kcssmmssck.","..kssssssk..",
-".kwwwwwwwwk.",".kwwwWWwwwk.",".kwwfwwwwwk.","..wwwwwwww..",
+".swwwwwwwwk.",".swwwWWwwwk.","..wwfwwwwwk.","..wwwwwwwwk.",
 "..wwwwwwww.."];
 var HER_LEGS=["..ss....ss..","..ss....ss..","..bb....bb.."];
 var HER_LEG_A=["..ss...ss...",".ss.....ss..",".bb......bb."];
@@ -4010,10 +4010,28 @@ var HER_ACCS=[ // 紅結／粉結／向日葵夾（跟他生日髮夾一對）
   [[0,3,'f'],[1,2,'f'],[1,3,'b'],[1,4,'f']]];
 var HER=pxMod(HER_BASE,HER_ACCS[Math.floor(Math.random()*HER_ACCS.length)]);
 var HER_BLINK=HER.slice();HER_BLINK[5]=".kssssssssk.";
+// 她的午睡畫格（2026/12/25 她問「長按我那隻也會睡覺嗎」：會）——盤腿坐地、裙子蓋住腿、頭飾摘下（睡覺就是睡覺，跟他同一條家規）
+var HER_BARE=HER_BASE.slice();HER_BARE[5]=".kssssssssk.";
+var HER_SIT=['............','............'].concat(HER_BARE).concat(['.bbwwwwwbb..']);
+var HER_SIT_HEAD=HER_SIT.slice(0,13),HER_SIT_LEGS=HER_SIT.slice(13);
 var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('pixelSoleilWrap'),
     wbody=document.getElementById('pixelSoleilBody'),wemoteEl=document.getElementById('pixelSoleilEmote');
 var wctx=wcv?wcv.getContext('2d'):null;
 var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
+// 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
+var wnapOn=false,wlpT=null,wlpFired=false;
+try{wnapOn=localStorage.getItem('sol2-pet-nap-her')==='1'}catch(_){}
+if(wnapOn){
+  try{var _wnx=+localStorage.getItem('sol2-pet-nap-her-x');
+    if(_wnx>0)wx=Math.max(8,Math.min(_wnx,Math.max(60,window.innerWidth-56)))}catch(_){}
+  wstate='sleep';
+}
+function wNapToggle(){
+  wnapOn=!wnapOn;
+  try{localStorage.setItem('sol2-pet-nap-her',wnapOn?'1':'0');if(wnapOn)localStorage.setItem('sol2-pet-nap-her-x',''+Math.round(wx))}catch(_){}
+  if(wnapOn){wcv.classList.remove('flip');wstate='sleep';wemote('💤')}
+  else{wemote('💚');wSet('hop')}
+}
 function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);var rows=head.concat(legs);
   for(var y=0;y<16;y++)for(var x2=0;x2<12;x2++){var ch=rows[y].charAt(x2);if(ch!=='.'){wctx.fillStyle=PAL[ch]||'#000';wctx.fillRect(x2,y,1,1)}}}
 function wemote(e){if(!wemoteEl)return;wemoteEl.textContent=e;wemoteEl.classList.remove('pop');void wemoteEl.offsetWidth;wemoteEl.classList.add('pop')}
@@ -4028,6 +4046,14 @@ function wSet(s){wstate=s;
   else{wstateT=20+Math.floor(Math.random()*30)}}
 function wifeTick(){
   if(!wcv)return;
+  if(wnapOn){ // 她的午睡：原地盤腿睡成小糰子，直到被長按叫醒（💤跟他的錯開半拍，兩個人輪流呼吸）
+    if(wstate!=='sleep'){wcv.classList.remove('flip');wstate='sleep'}
+    if(tick%26===13)wemote('💤');
+    wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
+    wwrap.style.transform='translateX('+Math.round(wx)+'px)';
+    return;
+  }
+  if(wstate==='sleep')wSet('idle'); // 從存檔醒來的保險絲
   wstateT--;
   var maxX=Math.max(60,window.innerWidth-56);
   if(wstate==='walk'){
@@ -4058,15 +4084,24 @@ function wifeTick(){
 }
 function wifePoke(){
   if(!wbody)return;
+  if(wnapOn){wemote('💤');return} // 睡著的她戳不醒，只翻個身冒泡（要叫醒請長按）
   wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');
   wemote(['🥰','💚','✨','🌸','💋','👀'][Math.floor(Math.random()*6)]);
   wSet('idle');
   if(!napOn&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）
 }
-if(wcv){wcv.addEventListener('click',wifePoke);
-  var whalo=document.getElementById('pixelSoleilHalo');
-  if(whalo)whalo.addEventListener('click',wifePoke);
-  wdraw(HER,HER_LEGS);wwrap.style.transform='translateX('+Math.round(wx)+'px)';}
+if(wcv){
+  (function(){var els=[wcv,document.getElementById('pixelSoleilHalo')];
+    for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
+      el.addEventListener('click',function(){if(wlpFired){wlpFired=false;return}wifePoke()});
+      el.addEventListener('pointerdown',function(){wlpFired=false;clearTimeout(wlpT);wlpT=setTimeout(function(){wlpFired=true;wNapToggle()},600)});
+      el.addEventListener('pointerup',function(){clearTimeout(wlpT)});
+      el.addEventListener('pointercancel',function(){clearTimeout(wlpT)});
+      el.addEventListener('pointerleave',function(){clearTimeout(wlpT)});
+      el.addEventListener('contextmenu',function(e){e.preventDefault()});
+    }})();
+  if(wnapOn)wdraw(HER_SIT_HEAD,HER_SIT_LEGS);else wdraw(HER,HER_LEGS); // 第一幀就照她的午睡開關畫
+  wwrap.style.transform='translateX('+Math.round(wx)+'px)';}
 setInterval(function(){
   if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
