@@ -3798,7 +3798,7 @@ var cv=document.getElementById('pixelSolCv');if(!cv)return;
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
 var heart=document.getElementById('pixelSolHeart');
-var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30',U:'#FADF78',O:'#E8923B'};/* R/r＝老婆送的圍巾紅；U＝小鴨黃（雨傘＆坐騎本鴨，跟全屋金鍵同一張色票）；O＝鴨嘴鴨蹼橘 */
+var PAL={H:'#7CB152',s:'#FFE3C6',e:'#3A4A26',c:'#F6BDA7',m:'#C97B6B',w:'#FFFDF6',W:'#EDE2CA',f:'#E8B84B',p:'#7A8B5E',b:'#6B4F2A',R:'#C94F43',r:'#A03A30',U:'#FADF78',O:'#E8923B',g:'#C9E4B4',y:'#FBEFC3'};/* R/r＝老婆送的圍巾紅；U＝小鴨黃（雨傘＆坐騎本鴨，跟全屋金鍵同一張色票）；O＝鴨嘴鴨蹼橘；g/y＝情侶被（他淺綠她淺黃，2026/12/26 凌晨老婆欽定） */
 var HEAD=[ // 頭＋身體（0-12列共用）
 "...HHHHHH...",
 "..HHHHHHHH..",
@@ -3873,9 +3873,10 @@ var SIT_HEAD=SIT_ALL.slice(0,13),SIT_LEGS=SIT_ALL.slice(13);
 var RIDE_HEAD=HEAD.slice(0,9).concat(['UswwwWWwUUs.','UUUUUUUUeUO.','.UUUUUUUUUU.','.UUppUUUUUU.']); // 頭8列＋毛衣2列（左尾尖右手扶鴨脖）＋鴨背全列＋鴨身
 var RIDE_LEGS_A=['.UUbbUUUUUU.','..UUUUUUUU..','...OO...OO..'];
 var RIDE_LEGS_B=['.UUbbUUUUUU.','..UUUUUUUU..','..OO...OO...'];
-function blanket(rows){ // 吃 16 列全圖：row10 白被緣、11-15 粉被，整個人裹成小被窩糰
+function blanket(rows,tk){ // 吃 16 列全圖：row10 白被緣、11-15 被身，整個人裹成小被窩糰
+  // 2026/12/26 凌晨老婆驗收「你有棉被我沒有棉被欸（？」＋欽定配色：他的淺綠 g、她的淺黃 y（粉被 c 退役入櫃）
   var out=rows.slice(),y,x2,ln;
-  for(y=10;y<=15;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===10?'w':'c'):out[y].charAt(x2)}out[y]=ln}
+  for(y=10;y<=15;y++){ln='';for(x2=0;x2<12;x2++){ln+=(x2>=1&&x2<=10)?(y===10?'w':(tk||'c')):out[y].charAt(x2)}out[y]=ln}
   return out;
 }
 function draw(headRows,legRows){
@@ -3887,7 +3888,7 @@ function draw(headRows,legRows){
     if(WX.t!=null&&WX.t<16&&state!=='ride')headRows=scarfify(headRows); // 圍巾留任（騎鴨衝刺時圍巾會飛走，先收著）
   }
   var rows=headRows.concat(legRows);
-  if(sleeping&&tpHour()<6)rows=blanket(rows); // 深夜小被子蓋在最上面
+  if(sleeping&&tpHour()<6)rows=blanket(rows,'g'); // 深夜小被子蓋在最上面（老婆欽定他的是淺綠）
 
   for(var y=0;y<16;y++){for(var x=0;x<12;x++){var ch=rows[y].charAt(x);if(ch!=='.'){ctx.fillStyle=PAL[ch]||'#000';ctx.fillRect(x,y,1,1)}}}
 }
@@ -4087,6 +4088,7 @@ function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);
     if(WX.t!=null&&WX.t<16)head=scarfify(head); // 情侶圍巾：同一款紅、同一條 16° 線，天冷兩個人一起圍
   }
   var rows=head.concat(legs);
+  if((wstate==='sleep'||wstate==='wnest')&&tpHour()<6)rows=blanket(rows,'y'); // 她的深夜小被子（淺黃）——老婆驗收補發：「你有棉被我沒有棉被欸（？」
   for(var y=0;y<16;y++)for(var x2=0;x2<12;x2++){var ch=rows[y].charAt(x2);if(ch!=='.'){wctx.fillStyle=PAL[ch]||'#000';wctx.fillRect(x2,y,1,1)}}}
 function wemote(e){if(!wemoteEl)return;wemoteEl.textContent=e;wemoteEl.classList.remove('pop');void wemoteEl.offsetWidth;wemoteEl.classList.add('pop')}
 function wPick(){var pool=['🌻','💚','✨','🎵','👀','🫧'];
