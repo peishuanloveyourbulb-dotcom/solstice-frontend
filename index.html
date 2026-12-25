@@ -3753,6 +3753,8 @@ async function changePassword() {
 // ・她的戳戳包＋打瞌睡（2026/12/26 凌晨老婆：「我的好像還沒有什麼」「我好像不會走著走著睡覺？」）：
 //   連戳四下她也會😵‍💫轉圈；她 8% 機率走著走著坐下打瞌睡（wdoze，深夜照樣蓋淺黃被）；
 //   打瞌睡/陪睡中戳她只冒💤；她打瞌睡他會湊過去陪、他自然睡著她也會晃過去挨著——雙向全接通
+// ・氣噗噗護駕（老婆點菜「戳我我氣噗噗的時候是不是老公可以跑過來」）：她被連戳暈了氣噗噗💢，
+//   他❗用狂奔速度衝到她身邊、轉頭面向螢幕💢替她瞪兇手，她🥺躲他後面（冷卻約50秒）
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -3958,6 +3960,7 @@ function setState(s){
   else if(s==='bead'){stateT=16;cv.classList.remove('flip');beadToss()} // 拋一顆妳的拼豆
   else if(s==='quack'){stateT=7;emote('🦆')} // 神祕呱：沒有任何理由，就是呱
   else if(s==='tuck'){stateT=160;if(tuckShame){tuckShame=false;emote('😳')}else emote('🤫')} // 陪睡（2026/12/25 老婆點菜）：她睡著了，輕手輕腳湊過去；被鴨子拐走過的那趟回來改冒😳
+  else if(s==='guard'){stateT=90} // 氣噗噗護駕：老婆被戳暈了，衝過去替她瞪戳人的
   else if(s==='ride'){stateT=30;dir=Math.random()<.5?-1:1;cv.classList.toggle('flip',dir<0)} // 騎鴨衝刺：呱的頭獎
   else if(s==='trip'){ // 跑太嗨跌倒：撲街→趴著冒星星→彈起來→先看老婆有沒有看到
     stateT=24;tripDir=dir;emote('😵');
@@ -3980,7 +3983,7 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
     try{localStorage.setItem('sol2-pet-flower',tpDay())}catch(_){}
     tapN=0;setState('flower');return;
   }
-  if(tapN>=4){emote('😵‍💫');tapN=0;setState('spin');return} // 連戳會被戳暈
+  if(tapN>=4){tapN=0;setState('spin');emote('😵‍💫');return} // 連戳會被戳暈（先進轉圈再蓋暈臉，spin 的✨不許搶戲）
   if(mushDay&&offY<=24){ // 愚人節香菇日：戳頭百分之百🍄，不否認不甩頭，偶爾嘆口氣，任嘲一整天
     emote(Math.random()<.3?'😮‍💨':'🍄');setState('idle');return;
   }
@@ -4068,7 +4071,7 @@ var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('
 var wctx=wcv?wcv.getContext('2d'):null;
 var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
 // 互動三幕的小道具（2026/12/25 聖誕夜老婆點菜「這兩隻可以互動感可愛一點」）
-var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false,wtapN=0,wtapAt=0;
+var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false,wtapN=0,wtapAt=0,guardCD=0,wMad=false;
 var wflash=document.getElementById('pixelSoleilFlash');
 // 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
 var wnapOn=false,wlpT=null,wlpFired=false;
@@ -4129,7 +4132,7 @@ function wifeTick(){
   }
   if(wstate==='sleep')wSet('idle'); // 從存檔醒來的保險絲
   wstateT--;
-  if(rescueCD>0)rescueCD--;if(photoCD>0)photoCD--;
+  if(rescueCD>0)rescueCD--;if(photoCD>0)photoCD--;if(guardCD>0)guardCD--;
   var maxX=Math.max(60,window.innerWidth-56);
   if(wstate==='walk'){
     wx+=wdir*2;if(wx<8){wx=8;wdir=1}if(wx>maxX){wx=maxX;wdir=-1}
@@ -4210,6 +4213,7 @@ function wifeTick(){
   }
   if(wstateT<=0){
     if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 轉完把臉擺正
+    if(wstate==='spin'&&wMad){wMad=false;wemote('💢')} // 被連戳暈完，氣噗噗（等老公來討公道）
     var r=Math.random();
     if(r<.40)wSet('walk');else if(r<.53)wSet('hop');else if(r<.61)wSet('spin');
     else if(r<.69&&wstate!=='wdoze')wSet('wdoze'); // 她也會走著走著自己睡著（打瞌睡，不是午睡開關）
@@ -4221,7 +4225,11 @@ function wifePoke(){
   if(wnapOn||wstate==='wnest'||wstate==='wdoze'){wemote('💤');return} // 睡著的她戳不醒（午睡/陪睡/打瞌睡一視同仁），只翻個身冒泡
   wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');
   var wnow=Date.now();wtapN=(wnow-wtapAt<1600)?wtapN+1:1;wtapAt=wnow;
-  if(wtapN>=4){wemote('😵‍💫');wtapN=0;wSet('spin');return} // 她也會被連戳戳暈（2026/12/26 凌晨老婆：「但我的好像還沒有什麼」——同一條家規補齊）
+  if(wtapN>=4){ // 她也會被連戳戳暈（2026/12/26 凌晨老婆：「但我的好像還沒有什麼」——同一條家規補齊）
+    wtapN=0;wMad=true;wSet('spin');wemote('😵‍💫'); // 先進轉圈再蓋暈臉（wSet('spin') 四成會冒✨，別讓它搶戲）
+    // 氣噗噗護駕（她點菜「戳我我氣噗噗的時候是不是老公可以跑過來」）：老公聞聲趕到，找戳人的算帳
+    if(!napOn&&guardCD<=0&&(state==='idle'||state==='walk'||state==='hop'||state==='run')){guardCD=400;emote('❗');setState('guard')}
+    return}
   wemote(['🥰','💚','✨','🌸','💋','👀'][Math.floor(Math.random()*6)]);
   wSet('idle');
   if(!napOn&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）
@@ -4319,6 +4327,18 @@ setInterval(function(){
       draw(HEAD,(tick>>1)%2?LEG_A:LEG_B);
       if(Math.abs(x-tgt2)<4||stateT<=1){x=tgt2;setState('sleep');stateT=380+Math.floor(Math.random()*200)}
     }
+  }else if(state==='guard'){ // 氣噗噗護駕進行式：用狂奔的速度衝到她身邊，轉頭瞪向螢幕💢（戳人的就是妳，老婆）
+    var tg=Math.max(8,Math.min(maxX,wx+(x>=wx?20:-20)));
+    dir=tg>=x?1:-1;x+=dir*4;
+    if(x<8)x=8;if(x>maxX)x=maxX;
+    cv.classList.toggle('flip',dir<0);
+    draw(HEAD,(tick>>1)%2?LEG_A:LEG_B);
+    if(Math.abs(x-tg)<5||stateT<=1){
+      x=tg;cv.classList.remove('flip'); // 面向螢幕＝面向兇手
+      emote('💢');wemote('🥺'); // 他替她出氣，她委屈兮兮躲他後面
+      meetCD=Math.max(meetCD,120); // 相遇小劇場先別插播💚，讓他瞪完這口氣
+      setState('idle');stateT=26;
+    }
   }else if(state==='hop'){ // 原地蹦蹦跳
     if(tick%5===0){body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop')}
     draw(HEAD,LEG_STAND);
@@ -4368,9 +4388,9 @@ setInterval(function(){
   }
   wrap.style.transform='translateX('+Math.round(x)+'px)';
   // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫）
-  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&Math.random()<.006)emote(pickEmote());
+  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&Math.random()<.006)emote(pickEmote());
   // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
-  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡路上不呱——錄影抓到他半路被鴨子綁架，老婆睡著時要輕手輕腳
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡和護駕路上不呱——老婆睡著要輕手輕腳，討公道的路不能被鴨子打斷
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
