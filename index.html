@@ -4030,7 +4030,7 @@ function napToggle(){
     if(state==='hug'&&wcv&&wstate==='whug')wSet('idle'); // 抱到一半被抱去睡：先放開她（wSet 保險絲會收她的傾身），她不用抱著空氣演完（審查團）
     cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')
   }
-  else{emote('💚');setState('hop')}
+  else{setState('hop');emote('💚')} // 先蹦再冒心：setState('hop') 的🎵同拍會蓋掉💚（審查團）
 }
 function lpStart(){lpFired=false;clearTimeout(lpT);lpT=setTimeout(function(){lpFired=true;napToggle()},600)}
 function lpEnd(){clearTimeout(lpT)}
@@ -4223,17 +4223,17 @@ function wifeTick(){
   // 拍立得觸發：她在閒晃、相機冷卻好了、他在可拍狀態（發呆/散步/蹦蹦/睡著都行，儀式中不打擾）
   if(photoCD<=0&&(wstate==='idle'||wstate==='walk')&&(state==='idle'||state==='walk'||state==='hop'||state==='sleep'||napOn)&&Math.random()<.0011)wPhotoStart();
   // 反向陪睡觸發（2026/12/25 深夜老婆點菜「反過來也要」）：他開了午睡開關或自己打起瞌睡，她晃著晃著就想挨過去
-  if((napOn||state==='sleep')&&(wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.02)wSet('wtuck');
+  if((napOn||(state==='sleep'&&stateT>5))&&(wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.02)wSet('wtuck'); // stateT>5：他快睡醒的最後幾拍別起跑（審查團：同拍競態會對著醒來的人冒🤫）
   if(meetCD>0)meetCD--;
   if(meetCD===0&&!napOn&&Math.abs(wx-x)<28&&(state==='idle'||state==='walk')&&(wstate==='idle'||wstate==='walk')){
     meetCD=260; // 相遇小劇場：約半分鐘最多一次，心動要留餘韻
-    emote('💚');wemote('💚');
     if(Math.random()<.55&&x>40&&x<maxX-40){ // 升級版（2026/12/25 老婆點菜）：一半機率牽起來並肩走一段
       strollGap=(wx>=x)?20:-20;
       setState('walk');dir=Math.random()<.5?-1:1;stateT=62;cv.classList.toggle('flip',dir<0);
       wSet('stroll');
     }else if(Math.random()<.35){setState('hug');stateT=34} // 相遇直接抱一個（跳過瞪人的前奏）
     else{setState('hop');wSet('hop')}
+    emote('💚');wemote('💚'); // 💚壓軸冒：setState('hop') 自帶的🎵同拍會蓋台（審查團：舊序六分之一的相遇變成她💚他🎵）
   }
   if(wstateT<=0){
     if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 轉完把臉擺正
@@ -4257,7 +4257,7 @@ function wifePoke(){
     return}
   wemote(['🥰','💚','✨','🌸','💋','👀'][Math.floor(Math.random()*6)]);
   wSet('idle');
-  if(!napOn&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）
+  if(!napOn&&state!=='sleep'&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）——睡著就不偷看（審查團：睡糰子隔著被子冒👀太靈異）
 }
 // 疊站觸控裁判（2026/12/25 深夜老婆報案「兩隻太近就沒辦法長按他，一定要有距離」）——
 // 她的圖層在上面，貼在一起時手指全被她接走；改成：這一指離誰的身體中心近，就算誰的。
@@ -4310,7 +4310,7 @@ setInterval(function(){
     if(ssAway>=10){
       ssBoostF=Math.min(8,1+ssAway/20);
       ssBoostT=1500; // 三分鐘的見面熱情
-      emote('💚');if(state==='idle'||state==='walk')setState('hop'); // 久別重逢先開心一下再說
+      if(!napOn&&state!=='sleep'){if(state==='idle'||state==='walk')setState('hop');emote('💚')} // 久別重逢先開心一下再說——睡著就不吵（審查團：舊版會在睡夢中冒💚，而且先冒再蹦會被🎵蓋掉）
     }
   }
   if(ssBoostT>0){ssBoostT--;if(ssBoostT===0)ssBoostF=1}
@@ -4431,10 +4431,11 @@ setInterval(function(){
     draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
   }
   wrap.style.transform='translateX('+Math.round(x)+'px)';
-  // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫）
-  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&Math.random()<.006)emote(pickEmote());
+  // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫😵‍💫）
+  // 審查團補洞：spin 要排除（否則戳暈的😵‍💫/香菇的🍄會被隨機泡蓋掉，跟上面這行註解自打臉）；並肩散步時他是 walk，也閉嘴別蓋牽手的💚
+  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='spin'&&wstate!=='stroll'&&Math.random()<.006)emote(pickEmote());
   // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
-  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡、護駕和擁抱中不呱——有些時刻連鴨子都要迴避
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='wave'&&state!=='sniff'&&state!=='bead'&&state!=='spin'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡、護駕、擁抱和儀式中不呱（審查團：以前擺姿勢拍照拍到一半會騎鴨跑掉、聞花聞到一半花憑空消失）
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
