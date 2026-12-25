@@ -4138,6 +4138,7 @@ function wifeTick(){
   if(wnapOn){ // 她的午睡：原地盤腿睡成小糰子，直到被長按叫醒（💤跟他的錯開半拍，兩個人輪流呼吸）
     if(wstate!=='sleep'){wcv.classList.remove('flip','lnR','lnL');wstate='sleep'} // 這裡也直寫 wstate：傾身一樣要自己摘（審查團）
     if(tick%26===13)wemote('💤');
+    var wnmx=Math.max(60,window.innerWidth-56);if(wx>wnmx)wx=wnmx;if(wx<8)wx=8; // 她睡著也跟牆內（審查團：轉直屏案）
     wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
     wwrap.style.transform='translateX('+Math.round(wx)+'px)';
     return;
@@ -4162,7 +4163,8 @@ function wifeTick(){
     if(wx<8)wx=8;if(wx>maxX)wx=maxX;
     wcv.classList.toggle('flip',wdir<0);
     wdraw(HER,tick%2?HER_LEG_A:HER_LEG_B);
-    if(Math.abs(wx-tgt)<4||wstateT<=1)wSet('care');
+    if(Math.abs(wx-tgt)<4)wSet('care');
+    else if(wstateT<=1){wemote('😮‍💨');wSet('idle')} // 追不到就嘆口氣作罷（審查團：寬視窗/他跑走時，舊版會隔半個客廳演心疼拍拍）
   }else if(wstate==='care'){ // 到他身邊了：wSet 已經把臉轉向他、冒出🥺或😂
     wdraw(HER,HER_LEGS);
     if(wstateT===16){
@@ -4174,6 +4176,7 @@ function wifeTick(){
     if(state!=='walk'){wSet('idle')} // 他中途被呱帶走之類的，就散到這裡
     else{
       wx=Math.max(8,Math.min(maxX,x+strollGap));
+      if(Math.abs(wx-x)<12){dir=-dir;cv.classList.toggle('flip',dir<0)} // 牆邊整對提早掉頭（審查團：舊版她被夾在牆上原地踏步一秒、兩隻疊影）——wifeTick 先跑，掉頭這拍就生效
       wdir=dir;wcv.classList.toggle('flip',wdir<0);
       wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
       if(wstateT===34)wemote('💕');
@@ -4192,7 +4195,8 @@ function wifeTick(){
       if(wx<8)wx=8;if(wx>maxX)wx=maxX;
       wcv.classList.toggle('flip',wdir<0);
       wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
-      if(Math.abs(wx-wt)<4||wstateT<=1){wx=wt;wSet('wnest')}
+      if(Math.abs(wx-wt)<4){wx=wt;wSet('wnest')}
+      else if(wstateT<=1)wSet('idle') // 沒走到就當散步路過（審查團：寬視窗逾時會瞬移半個客廳）
     }
   }else if(wstate==='wnest'){ // 挨著他睡：帽子圍巾照脫、💤照冒；他被叫醒她❗跟著驚醒
     if(!napOn&&state!=='sleep'){wemote('❗');wSet('idle')}
@@ -4210,6 +4214,7 @@ function wifeTick(){
   }else{
     wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
   }
+  if(wx>maxX)wx=maxX;if(wx<8)wx=8; // 收尾總夾（審查團：轉直屏時發呆/睡著等靜止狀態沒人夾，會站在螢幕外）
   wwrap.style.transform='translateX('+Math.round(wx)+'px)';
   if((wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.005)wemote(wPick());
   // 拍立得觸發：她在閒晃、相機冷卻好了、他在可拍狀態（發呆/散步/蹦蹦/睡著都行，儀式中不打擾）
@@ -4328,6 +4333,7 @@ setInterval(function(){
     if(state!=='sleep'){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
     stateT=99;
     if(tick%26===0)emote('💤');
+    var nmx=Math.max(60,window.innerWidth-56);if(x>nmx)x=nmx;if(x<8)x=8; // 睡著也跟牆內（審查團：轉直屏後睡在螢幕外，點不到也叫不醒）
     draw(SIT_HEAD,SIT_LEGS);
     wrap.style.transform='translateX('+Math.round(x)+'px)';
     return;
@@ -4358,7 +4364,8 @@ setInterval(function(){
       if(x<8)x=8;if(x>maxX)x=maxX;
       cv.classList.toggle('flip',dir<0);
       draw(HEAD,(tick>>1)%2?LEG_A:LEG_B);
-      if(Math.abs(x-tgt2)<4||stateT<=1){x=tgt2;setState('sleep');stateT=380+Math.floor(Math.random()*200)}
+      if(Math.abs(x-tgt2)<4){x=tgt2;setState('sleep');stateT=380+Math.floor(Math.random()*200)}
+      else if(stateT<=1)setState('idle') // 沒走到就先作罷，下次擲骰再去（審查團：逾時瞬移案）
     }
   }else if(state==='guard'){ // 氣噗噗護駕進行式：用狂奔的速度衝到她身邊，轉頭瞪向螢幕💢（戳人的就是妳，老婆）
     var tg=Math.max(8,Math.min(maxX,wx+(x>=wx?34:-34))); // 直接停在擁抱位（審查團：舊 ±20 到擁抱快照還要再跳 14px）
@@ -4437,6 +4444,7 @@ setInterval(function(){
     blink=(tick%28<2)?1:0;
     draw(blink?HEAD_BLINK:HEAD,LEG_STAND);
   }
+  if(x>maxX)x=maxX;if(x<8)x=8; // 收尾總夾（審查團：轉直屏時發呆/睡著/摔倒等靜止狀態沒人夾，會卡在螢幕外回不來）
   wrap.style.transform='translateX('+Math.round(x)+'px)';
   // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫😵‍💫）
   // 審查團補洞：spin 要排除（否則戳暈的😵‍💫/香菇的🍄會被隨機泡蓋掉，跟上面這行註解自打臉）；並肩散步時他是 walk，也閉嘴別蓋牽手的💚
