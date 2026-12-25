@@ -4248,10 +4248,11 @@ function wifeTick(){
   }
   if(wstateT<=0){
     if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 轉完把臉擺正
-    if(wstate==='spin'&&wMad){wMad=false;wemote('💢')} // 被連戳暈完，氣噗噗（等老公來討公道）
+    var justMad=false;
+    if(wstate==='spin'&&wMad){wMad=false;justMad=true;wemote('💢')} // 被連戳暈完，氣噗噗（等老公來討公道）
     var r=Math.random();
     if(r<.40)wSet('walk');else if(r<.53)wSet('hop');else if(r<.61)wSet('spin');
-    else if(r<.69&&wstate!=='wdoze')wSet('wdoze'); // 她也會走著走著自己睡著（打瞌睡，不是午睡開關）
+    else if(r<.69&&wstate!=='wdoze'&&!justMad&&state!=='guard')wSet('wdoze'); // 她也會走著走著自己睡著（打瞌睡，不是午睡開關）——但「氣要氣完」（2026/12/26 老婆二次點菜）：剛氣噗噗完不准秒睡、老公護駕趕路時也不准睡，不然他到場只能🤫走開，抱抱蒸發
     else wSet('idle');
   }
 }
