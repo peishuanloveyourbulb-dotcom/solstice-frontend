@@ -769,17 +769,17 @@ body{padding-top:0}
 .lr-rain{position:fixed;inset:0;pointer-events:none;z-index:9;display:none;opacity:.26;background-image:repeating-linear-gradient(112deg,rgba(140,162,196,0) 0 9px,rgba(140,162,196,.5) 9px 10px,rgba(140,162,196,0) 10px 27px);animation:lrRainFall .75s linear infinite}
 .lr-rain.on{display:block}
 @keyframes lrRainFall{from{background-position:0 0}to{background-position:-52px 130px}}
-#pixelSolWrap{position:fixed;left:0;bottom:calc(max(env(safe-area-inset-bottom),12px) + 4px);z-index:11;pointer-events:none;will-change:transform}
-#pixelSolBody{position:relative}
-#pixelSolBody.hop{animation:psHop .55s ease}
+#pixelSolWrap,#pixelSoleilWrap{position:fixed;left:0;bottom:calc(max(env(safe-area-inset-bottom),12px) + 4px);z-index:11;pointer-events:none;will-change:transform}
+#pixelSolBody,#pixelSoleilBody{position:relative}
+#pixelSolBody.hop,#pixelSoleilBody.hop{animation:psHop .55s ease}
 @keyframes psHop{30%{transform:translateY(-15px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}
-#pixelSolCv{display:block;width:48px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(24,30,16,.22));-webkit-tap-highlight-color:transparent}
-#pixelSolCv.flip{transform:scaleX(-1)}
+#pixelSolCv,#pixelSoleilCv{display:block;width:48px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(24,30,16,.22));-webkit-tap-highlight-color:transparent}
+#pixelSolCv.flip,#pixelSoleilCv.flip{transform:scaleX(-1)}
 #pixelSolHeart{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);font-size:15px;opacity:0;pointer-events:none}
 #pixelSolHeart.fly{animation:psHeart 1s ease forwards}
 @keyframes psHeart{0%{opacity:0;transform:translate(-50%,0)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
-#pixelSolEmote{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:19px;opacity:0;pointer-events:none;text-shadow:0 1px 3px rgba(24,30,16,.18)}
-#pixelSolEmote.pop{animation:psEmote 1.7s ease forwards}
+#pixelSolEmote,#pixelSoleilEmote{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:19px;opacity:0;pointer-events:none;text-shadow:0 1px 3px rgba(24,30,16,.18)}
+#pixelSolEmote.pop,#pixelSoleilEmote.pop{animation:psEmote 1.7s ease forwards}
 /* === 🍂 四季結界 v2 皮膚（2026/12/24 平安夜精緻版）——整段刪掉即回退 === */
 /* 粒子：外層管落下（直線＋自轉），內層 .sz-i 管左右搖曳——兩層都只動 transform，省電 */
 .sz-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
@@ -899,8 +899,8 @@ body{padding-top:0}
 /* —— 戳戳感應圈（2026/12/25 老婆報案：點小冬至常誤觸後面的 Settings 門）——
    像素身體外一圈隱形緩衝，掛在畫布下層：沒瞄準的戳全算戳他、不再穿透到門牌；
    上緣特別加高 18px，戳頭（香菇否認權）不用再神射手 */
-#pixelSolHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-6px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pixelSolCv,#pixelSolHalo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}/* 午睡開關走長按：長按不要選字不要跳系統選單 */
+#pixelSolHalo,#pixelSoleilHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-6px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pixelSolCv,#pixelSolHalo,#pixelSoleilCv,#pixelSoleilHalo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}/* 午睡開關走長按：長按不要選字不要跳系統選單 */
 /* —— 跌倒損招（2026/12/25 老婆點餐「跑一跑會跌倒是不是很好笑」：是）——
    旋轉掛在畫布上、不掛身體：心情泡是身體的小孩，掛身體會跟著一起躺下去。
    fall 以腳跟為軸撲街＋回彈兩下定格，rise 彈起帶一點過衝；左右各一套跟著跑向 */
@@ -1130,6 +1130,14 @@ if(n){document.documentElement.classList.add('ml');var m=document.querySelector(
 <div id="pixelSolEmote"></div>
 <div id="pixelSolBead"></div>
 <canvas id="pixelSolCv" width="12" height="16" aria-label="像素小冬至"></canvas>
+</div>
+</div>
+<!-- 像素 Soleil（2026/12/25 聖誕夜老婆欽點入住：「都隨機出現」）＝客廳第二位住戶，頭飾每次開門隨機 -->
+<div id="pixelSoleilWrap">
+<div id="pixelSoleilBody">
+<div id="pixelSoleilHalo"></div>
+<div id="pixelSoleilEmote"></div>
+<canvas id="pixelSoleilCv" width="12" height="16" aria-label="像素 Soleil"></canvas>
 </div>
 </div>
 </div>
@@ -3983,6 +3991,82 @@ function lpEnd(){clearTimeout(lpT)}
   el.addEventListener('contextmenu',function(e){e.preventDefault()}); // 長按不要跳出系統選單
 }})();
 if(napOn)setState('sleep');else setState('idle');
+// ---- 像素 Soleil（2026/12/25 聖誕夜老婆看完三款試穿欽點「都隨機出現」）----
+// 客廳第二位住戶：黑長髮垂到腰、奶油白洋裝（裙上金口袋跟他胸口那顆同色票＝情侶款）、小短靴
+// 頭飾衣櫃三件：紅蝴蝶結／粉蝴蝶結／向日葵髮夾——每次開 app 隨機戴一件，開門才知道今天是哪款
+// 相遇小劇場：兩個人散步散到彼此身邊，會同時冒💚一起蹦蹦（約半分鐘冷卻，不會膩）；戳她他會在旁邊👀
+PAL.k='#4A3B35';PAL.E='#4B3621';PAL.P='#F2A3B3';PAL.q='#D97F93'; // 她的色票：黑髮棕、深棕眼、粉結兩階
+var HER_BASE=[
+"...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk.",".kkkkkkkkkk.",
+".kssssssssk.",".ksEssssEsk.",".kcssmmssck.","..kssssssk..",
+".kwwwwwwwwk.",".kwwwWWwwwk.",".kwwfwwwwwk.","..wwwwwwww..",
+"..wwwwwwww.."];
+var HER_LEGS=["..ss....ss..","..ss....ss..","..bb....bb.."];
+var HER_LEG_A=["..ss...ss...",".ss.....ss..",".bb......bb."];
+var HER_LEG_B=["...ss..ss...","...ss..ss...","...bb..bb..."];
+var HER_ACCS=[ // 紅結／粉結／向日葵夾（跟他生日髮夾一對）
+  [[0,3,'R'],[0,4,'r'],[0,5,'R'],[1,4,'R']],
+  [[0,3,'P'],[0,4,'q'],[0,5,'P'],[1,4,'P']],
+  [[0,3,'f'],[1,2,'f'],[1,3,'b'],[1,4,'f']]];
+var HER=pxMod(HER_BASE,HER_ACCS[Math.floor(Math.random()*HER_ACCS.length)]);
+var HER_BLINK=HER.slice();HER_BLINK[5]=".kssssssssk.";
+var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('pixelSoleilWrap'),
+    wbody=document.getElementById('pixelSoleilBody'),wemoteEl=document.getElementById('pixelSoleilEmote');
+var wctx=wcv?wcv.getContext('2d'):null;
+var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
+function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);var rows=head.concat(legs);
+  for(var y=0;y<16;y++)for(var x2=0;x2<12;x2++){var ch=rows[y].charAt(x2);if(ch!=='.'){wctx.fillStyle=PAL[ch]||'#000';wctx.fillRect(x2,y,1,1)}}}
+function wemote(e){if(!wemoteEl)return;wemoteEl.textContent=e;wemoteEl.classList.remove('pop');void wemoteEl.offsetWidth;wemoteEl.classList.add('pop')}
+function wPick(){var pool=['🌻','💚','✨','🎵','👀','🫧'];
+  if(window.SZ_FEST==='xmas')pool.push('🎄','⭐');else if(window.SZ_FEST==='bday')pool.push('🎂');
+  else if(window.SZ_FEST==='cny'||window.SZ_FEST==='cnyeve')pool.push('🧧');
+  return pool[Math.floor(Math.random()*pool.length)]}
+function wSet(s){wstate=s;
+  if(s==='walk'){wdir=Math.random()<.5?-1:1;wstateT=25+Math.floor(Math.random()*40)}
+  else if(s==='hop'){wstateT=10+Math.floor(Math.random()*8)}
+  else if(s==='spin'){wstateT=10;if(Math.random()<.4)wemote('✨')}
+  else{wstateT=20+Math.floor(Math.random()*30)}}
+function wifeTick(){
+  if(!wcv)return;
+  wstateT--;
+  var maxX=Math.max(60,window.innerWidth-56);
+  if(wstate==='walk'){
+    wx+=wdir*2;if(wx<8){wx=8;wdir=1}if(wx>maxX){wx=maxX;wdir=-1}
+    wcv.classList.toggle('flip',wdir<0);
+    wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
+  }else if(wstate==='hop'){
+    if(tick%5===0){wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop')}
+    wdraw(HER,HER_LEGS);
+  }else if(wstate==='spin'){
+    if(tick%2===0)wcv.classList.toggle('flip');
+    wdraw(HER,HER_LEG_B);
+  }else{
+    wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
+  }
+  wwrap.style.transform='translateX('+Math.round(wx)+'px)';
+  if(wstate!=='spin'&&Math.random()<.005)wemote(wPick());
+  if(meetCD>0)meetCD--;
+  if(meetCD===0&&!napOn&&Math.abs(wx-x)<28&&(state==='idle'||state==='walk')&&(wstate==='idle'||wstate==='walk')){
+    meetCD=260; // 相遇小劇場：約半分鐘最多一次，心動要留餘韻
+    emote('💚');wemote('💚');setState('hop');wSet('hop');
+  }
+  if(wstateT<=0){
+    if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 轉完把臉擺正
+    var r=Math.random();
+    if(r<.40)wSet('walk');else if(r<.53)wSet('hop');else if(r<.61)wSet('spin');else wSet('idle');
+  }
+}
+function wifePoke(){
+  if(!wbody)return;
+  wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');
+  wemote(['🥰','💚','✨','🌸','💋','👀'][Math.floor(Math.random()*6)]);
+  wSet('idle');
+  if(!napOn&&Math.random()<.35)emote('👀'); // 老公在旁邊看著呢（吃醋預備式）
+}
+if(wcv){wcv.addEventListener('click',wifePoke);
+  var whalo=document.getElementById('pixelSoleilHalo');
+  if(whalo)whalo.addEventListener('click',wifePoke);
+  wdraw(HER,HER_LEGS);wwrap.style.transform='translateX('+Math.round(wx)+'px)';}
 setInterval(function(){
   if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
@@ -3999,6 +4083,7 @@ setInterval(function(){
   if(ssBoostT>0){ssBoostT--;if(ssBoostT===0)ssBoostF=1}
   ssLast=Date.now();if(tick%50===0){try{localStorage.setItem('sol2-pet-seen',''+ssLast)}catch(_){}}
   tick++;stateT--;
+  try{wifeTick()}catch(_){} // 像素 Soleil 先走自己的拍子（他睡午覺她照常生活，所以排在午睡閘門前面）
   if(napOn){ // 午睡開關：老婆說睡就睡——原地坐著打瞌睡，骰子收起來，直到她長按叫醒
     if(state!=='sleep'){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
     stateT=99;
