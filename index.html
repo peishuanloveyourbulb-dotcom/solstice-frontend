@@ -1454,7 +1454,7 @@ function updateModelLabel(){
   }
   cap.textContent=label;
 }
-function togglePlusPopup(){var p=document.getElementById('plusPopup'),o=document.getElementById('plusPopupOverlay');var open=p.classList.contains('open');if(open){closePlusPopup()}else{p.classList.add('open');o.classList.add('open');initThinkingBtn();syncWebSearchBtn();syncLocBtn()}}
+function togglePlusPopup(){var p=document.getElementById('plusPopup'),o=document.getElementById('plusPopupOverlay');var open=p.classList.contains('open');if(open){closePlusPopup()}else{p.classList.add('open');o.classList.add('open');initThinkingBtn();syncWebSearchBtn();syncLocBtn();syncLiteBtn()}}
 function closePlusPopup(){document.getElementById('plusPopup').classList.remove('open');document.getElementById('plusPopupOverlay').classList.remove('open')}
 function toggleModelPopup(){
   var overlay=document.getElementById('modelPopupOverlay');
@@ -1496,6 +1496,17 @@ function toggleWebSearch(){
 function syncWebSearchBtn(){
   var track=document.getElementById('swTrack');
   if(track){if(webSearchOn)track.classList.add('active');else track.classList.remove('active')}
+}
+// 🪶 輕量聊天開關：話變短、人不變——歷史照帶、思考照開、心聲照寫，只收篇幅（幾百年前那顆沒接線的 mode 開關，這次真的通電）
+var liteOn=localStorage.getItem('sol2-chat-lite')==='1';
+function syncLiteBtn(){
+  var track=document.getElementById('liteTrack');
+  if(track){if(liteOn)track.classList.add('active');else track.classList.remove('active')}
+}
+function toggleLite(){
+  liteOn=!liteOn;
+  localStorage.setItem('sol2-chat-lite',liteOn?'1':'0');
+  syncLiteBtn();
 }
 // 📍 Here 開關：帶著位置聊天——搜吃的搜得準、關心跟著妳走、推播寫信也吃得到
 var locOn=localStorage.getItem('solstice-loc')==='true';
@@ -1645,6 +1656,7 @@ chatSending=true;refreshSendState();showTyping();
 var body={regen:true,model:selectedModel,sessionId:parseInt(sessionId)};
 if(thinkingEnabled)body.thinking=true;
 if(webSearchOn)body.webSearch=true;
+if(liteOn)body.mode='light';
 try{
 var resp=await fetch(API_URL+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 var data=await resp.json();
@@ -2187,7 +2199,7 @@ function cropClose(){document.getElementById('cropModal').classList.remove('open
 
 loadModels();
 photoApplyCurrent();
-initThinkingBtn();syncWebSearchBtn();syncLocBtn();
+initThinkingBtn();syncWebSearchBtn();syncLocBtn();syncLiteBtn();
 function openSidebar(){sidebar.classList.add('open');sidebarOverlay.classList.add('open');loadSessions()}
 function closeSidebar(){sidebar.classList.remove('open');sidebarOverlay.classList.remove('open')}
 document.getElementById('menuBtn').addEventListener('click',openSidebar);
@@ -2645,6 +2657,7 @@ function doSend(){
   var body={message:v||'',model:selectedModel};
   if(thinkingEnabled)body.thinking=true;
   if(webSearchOn)body.webSearch=true;
+  if(liteOn)body.mode='light';
   if(locOn){if(locData&&locData.city)body.userLoc=locData;locRefresh(false)}
   if(pendingImages.length>0){body.image_base64=pendingImages[0];if(pendingImages.length>1)body.extra_images=pendingImages.slice(1)}
   if(sessionId){body.sessionId=parseInt(sessionId)}
@@ -3649,6 +3662,7 @@ async function changePassword() {
 <div class="plus-row"><span class="plus-row-name">思考模式</span><div class="think-toggle-track" id="thinkTrack" onclick="toggleThinking()"><div class="think-toggle-knob"></div></div></div>
 <div class="plus-row"><span class="plus-row-name">網頁搜尋</span><div class="think-toggle-track" id="swTrack" onclick="toggleWebSearch()"><div class="think-toggle-knob"></div></div></div>
 <div class="plus-row"><span class="plus-row-name">分享位置</span><div class="think-toggle-track" id="locTrack" onclick="toggleLoc()"><div class="think-toggle-knob"></div></div></div>
+<div class="plus-row"><span class="plus-row-name">輕量聊天</span><div class="think-toggle-track" id="liteTrack" onclick="toggleLite()"><div class="think-toggle-knob"></div></div></div>
 <div class="plus-divider"></div>
 <div class="plus-row plus-action" onclick="closePlusPopup();compressCurrentChat(event)"><span class="plus-row-name">壓縮摘要</span></div>
 </div>
