@@ -926,6 +926,7 @@ body{padding-top:0}
 /* 擁抱（2026/12/26 凌晨老婆點菜「兩個像素小人可不可以抱在一起」）：兩隻互相傾身、頭靠頭 */
 #pixelSolCv.lnR,#pixelSoleilCv.lnR{transform:rotate(10deg);transform-origin:50% 100%;transition:transform .25s ease-out}
 #pixelSolCv.lnL,#pixelSoleilCv.lnL{transform:rotate(-10deg);transform-origin:50% 100%;transition:transform .25s ease-out}
+#pixelSolWrap.glide{transition:transform .35s ease-out}/* 開抱定位那一步用滑的（審查團：舊版一幀瞬移最多34px）；只在 hug 期間掛著，setState 保險絲負責收 */
 /* ══════════════ 小鴨黃素面 結束 ══════════════ */
 
 /* ╔══════════════════════════════════════════════════════════════╗
@@ -3951,7 +3952,7 @@ function pickEmote(){
 }
 function setState(s){
   state=s;
-  if(s!=='hug')cv.classList.remove('lnR','lnL'); // 離開擁抱就把傾身收回來（保險絲：任何狀態切換都不留殘傾）
+  if(s!=='hug'){cv.classList.remove('lnR','lnL');wrap.classList.remove('glide')} // 離開擁抱就把傾身收回來＋收走滑行票（保險絲：任何狀態切換都不留殘傾）
   if(s!=='idle')idleRun=0; // 一動就不算發呆
   if(s==='walk'){dir=Math.random()<.5?-1:1;stateT=25+Math.floor(Math.random()*40)}
   else if(s==='run'){dir=Math.random()<.5?-1:1;stateT=14+Math.floor(Math.random()*20);emote('💨')}
@@ -3981,6 +3982,9 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   if(napOn){emote('💤');return} // 午睡開關開著：睡得很沉，戳他只冒泡不醒（要叫醒請長按）
   if(state==='trip'){emote('🤕');return} // 人家趴著欸，戳他只會哀（不彈跳，彈跳像在鞭屍）
   if(state==='ride'){emote('🦆');return} // 騎乘中戳他，鴨子代答
+  if(state==='hug'){emote('💞');return} // 擁抱中戳他：跟戳她同一條家規——只冒💞不鬆手（審查團 2026/12/26：守門原本只做了她那半邊，戳他會留她抱空氣3.5秒）
+  if(state==='guard'){emote('💢');return} // 護駕衝刺中戳他：正在氣頭上，攔不住
+  if(state==='tuck'){emote('🤫');return} // 踮腳陪睡路上戳他：噓——別吵醒她
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
   // 2026/12/24 老婆抓到殘影 bug：舊愛心元件和心情泡同時噴，戳他只留心情泡，愛心歸「自己拋愛心玩」專用
   var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
@@ -4022,7 +4026,10 @@ var lpT=null,lpFired=false;
 function napToggle(){
   napOn=!napOn;
   try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0');if(napOn)localStorage.setItem('sol2-pet-nap-x',''+Math.round(x))}catch(_){}
-  if(napOn){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
+  if(napOn){
+    if(state==='hug'&&wcv&&wstate==='whug')wSet('idle'); // 抱到一半被抱去睡：先放開她（wSet 保險絲會收她的傾身），她不用抱著空氣演完（審查團）
+    cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')
+  }
   else{emote('💚');setState('hop')}
 }
 function lpStart(){lpFired=false;clearTimeout(lpT);lpT=setTimeout(function(){lpFired=true;napToggle()},600)}
@@ -4091,7 +4098,11 @@ if(wnapOn){
 function wNapToggle(){
   wnapOn=!wnapOn;
   try{localStorage.setItem('sol2-pet-nap-her',wnapOn?'1':'0');if(wnapOn)localStorage.setItem('sol2-pet-nap-her-x',''+Math.round(wx))}catch(_){}
-  if(wnapOn){wcv.classList.remove('flip');wstate='sleep';wemote('💤')}
+  if(wnapOn){
+    wcv.classList.remove('flip','lnR','lnL'); // 直寫 wstate 繞過 wSet 保險絲，傾身要自己摘（審查團：擁抱中被抱去睡會歪 10 度睡一整場）
+    if(state==='hug'){setState('idle')} // 抱到一半她被抱去睡：他也放手，不抱著睡著的糰子
+    wstate='sleep';wemote('💤')
+  }
   else{wemote('💚');wSet('hop');
     if(!napOn&&state==='sleep'&&Math.abs(x-wx)<34){emote('❗');setState('idle')} // 陪睡被她起床驚醒：❗（裝沒睡著，失敗）
   }
@@ -4133,7 +4144,7 @@ function wPhotoStart(){ // 拍立得：她舉相機、他擺姿勢；拍到睡�
 function wifeTick(){
   if(!wcv)return;
   if(wnapOn){ // 她的午睡：原地盤腿睡成小糰子，直到被長按叫醒（💤跟他的錯開半拍，兩個人輪流呼吸）
-    if(wstate!=='sleep'){wcv.classList.remove('flip');wstate='sleep'}
+    if(wstate!=='sleep'){wcv.classList.remove('flip','lnR','lnL');wstate='sleep'} // 這裡也直寫 wstate：傾身一樣要自己摘（審查團）
     if(tick%26===13)wemote('💤');
     wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
     wwrap.style.transform='translateX('+Math.round(wx)+'px)';
@@ -4203,7 +4214,7 @@ function wifeTick(){
     wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
   }else if(wstate==='whug'){ // 被抱住：閉眼靠著他
     wdraw(HER_BLINK,HER_LEGS);
-    if(wstateT<=1){wcv.classList.remove('lnR','lnL');wemote('💚')}
+    if(wstateT<=1){wemote('💚');wSet('idle')} // 鬆手改走 wSet：保險絲收傾身、只跑一次、告別💚不被下一手的✨/💤同拍蓋掉（審查團）
   }else{
     wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
   }
@@ -4343,26 +4354,33 @@ setInterval(function(){
       if(Math.abs(x-tgt2)<4||stateT<=1){x=tgt2;setState('sleep');stateT=380+Math.floor(Math.random()*200)}
     }
   }else if(state==='guard'){ // 氣噗噗護駕進行式：用狂奔的速度衝到她身邊，轉頭瞪向螢幕💢（戳人的就是妳，老婆）
-    var tg=Math.max(8,Math.min(maxX,wx+(x>=wx?20:-20)));
+    var tg=Math.max(8,Math.min(maxX,wx+(x>=wx?34:-34))); // 直接停在擁抱位（審查團：舊 ±20 到擁抱快照還要再跳 14px）
     dir=tg>=x?1:-1;x+=dir*4;
     if(x<8)x=8;if(x>maxX)x=maxX;
     cv.classList.toggle('flip',dir<0);
     draw(HEAD,(tick>>1)%2?LEG_A:LEG_B);
-    if(Math.abs(x-tg)<5||stateT<=1){
+    if(Math.abs(x-tg)<5){
       x=tg;cv.classList.remove('flip'); // 面向螢幕＝面向兇手
       emote('💢');wemote('🥺'); // 他替她出氣，她委屈兮兮躲他後面
       meetCD=Math.max(meetCD,120); // 相遇小劇場先別插播💚，讓他瞪完這口氣
+      if(wstate==='idle'||wstate==='walk'||wstate==='hop'||wstate==='spin'){wSet('idle');wstateT=16} // 瞪人的 13 拍把她留在身邊（審查團：這窗口她以前會走掉或坐下打瞌睡，害他瞬移抓人）
       setState('hug'); // 瞪完回頭抱老婆（2026/12/26 凌晨她點菜「抱在一起」）：護駕的結尾是擁抱
-    }
+    }else if(stateT<=1){emote('😮‍💨');setState('idle')} // 追太遠沒追到：嘆口氣作罷（審查團：寬視窗逾時會原地瞬移）
   }else if(state==='hug'){ // 擁抱進行式：站定一拍→兩隻互相傾身頭靠頭、閉眼💞→鬆開
     if(stateT===33){
-      x=Math.max(8,Math.min(maxX,wx+(x>=wx?34:-34))); // 34px＝肩並肩不疊影（18px 會被上層的她整個蓋住）
-      cv.classList.remove('flip');wcv.classList.remove('flip');
-      var hleft=x<wx; // 他在左邊就向右傾，她向左傾——頭靠在一起
-      cv.classList.add(hleft?'lnR':'lnL');wcv.classList.add(hleft?'lnL':'lnR');
-      emote('💞');wSet('whug');
+      if(wnapOn||wstate==='sleep'||wstate==='wdoze'){emote('🤫');setState('idle')} // 開抱前她睡著了：噓，改天抱（審查團：以前會把坐睡的她拽成站立擁抱、被子同幀蒸發）
+      else{
+        var hx=wx+(x>=wx?34:-34); // 34px＝肩並肩不疊影（18px 會被上層的她整個蓋住）
+        if(hx<8||hx>maxX)hx=wx+(x>=wx?-34:34); // 牆邊換到開放側抱（審查團：被牆夾回同格會疊成合體、他憑空消失）
+        x=Math.max(8,Math.min(maxX,hx));
+        wrap.classList.add('glide'); // 定位這一步滑過去，不瞬移（setState 保險絲會收走）
+        cv.classList.remove('flip');wcv.classList.remove('flip');
+        var hleft=x<wx; // 他在左邊就向右傾，她向左傾——頭靠在一起
+        cv.classList.add(hleft?'lnR':'lnL');wcv.classList.add(hleft?'lnL':'lnR');
+        emote('💞');wSet('whug');wstateT=33; // 跟他同拍鬆手（審查團：舊 30 拍她早 0.4 秒走人，他斜靠空氣）
+      }
     }
-    if(stateT===20)wemote('💕');
+    if(stateT===20&&wstate==='whug')wemote('💕'); // 💕只給還在懷裡的她（審查團：以前她被抱去睡也照冒）
     draw(stateT<=33?HEAD_BLINK:HEAD,LEG_STAND);
     if(stateT<=1){cv.classList.remove('lnR','lnL');setState('idle')}
   }else if(state==='hop'){ // 原地蹦蹦跳
