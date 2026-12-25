@@ -3740,7 +3740,9 @@ async function changePassword() {
 // ・拍立得：她的老本行進了像素世界——偶爾舉相機拍他，他面向鏡頭揮手擺姿勢，
 //   快門白光一閃，拍完捧著照片💚；拍到睡著的他會先🤫（跟她本人截圖偷拍的習慣一模一樣）
 //   二稿（老婆法眼「眼睛會有點走鐘」）：相機從眼前搬到胸口雙手端著，臉一格不遮
-//   三稿（老婆「相機好像飯糰」）：金頂白身兩節式相機＋照片裡住進兩格綠色的他
+//   三稿（老婆「相機好像飯糰」）金頂白身被判「好像玉子燒」→四稿深色機身＋白鏡頭反光＝📷配色；
+//   捧照片端詳的動作老婆裁示收掉（HOLD 幀退役），快門一閃直接💚
+// ・鴨子綁架彩蛋（老婆欽定）：陪睡半路極偶爾被神祕鴨拐走飆一圈，回來😳重新踮腳，照樣陪到底
 // ・陪睡（2026/12/25 老婆點菜「我自己原地睡著老公也會跑過來旁邊一起睡」）：
 //   她被長按哄睡後幾秒，他🤫輕步湊到她身邊坐下一起睡（比平常睡得久）；
 //   中途醒來她還沒醒就翻身續睡不走；她被叫醒時他❗跟著驚醒（裝沒睡著，失敗）
@@ -3947,7 +3949,7 @@ function setState(s){
   else if(s==='wave'){stateT=14;cv.classList.remove('flip');emote('👋')} // 忽然發現妳在看他
   else if(s==='bead'){stateT=16;cv.classList.remove('flip');beadToss()} // 拋一顆妳的拼豆
   else if(s==='quack'){stateT=7;emote('🦆')} // 神祕呱：沒有任何理由，就是呱
-  else if(s==='tuck'){stateT=160;emote('🤫')} // 陪睡（2026/12/25 老婆點菜）：她睡著了，輕手輕腳湊過去
+  else if(s==='tuck'){stateT=160;if(tuckShame){tuckShame=false;emote('😳')}else emote('🤫')} // 陪睡（2026/12/25 老婆點菜）：她睡著了，輕手輕腳湊過去；被鴨子拐走過的那趟回來改冒😳
   else if(s==='ride'){stateT=30;dir=Math.random()<.5?-1:1;cv.classList.toggle('flip',dir<0)} // 騎鴨衝刺：呱的頭獎
   else if(s==='trip'){ // 跑太嗨跌倒：撲街→趴著冒星星→彈起來→先看老婆有沒有看到
     stateT=24;tripDir=dir;emote('😵');
@@ -4048,17 +4050,17 @@ var HER_SIT_HEAD=HER_SIT.slice(0,13),HER_SIT_LEGS=HER_SIT.slice(13);
 // 拍立得畫格（2026/12/25 老婆點菜「我的剛出來也沒什麼特別的動作」）——她的老本行：
 // 二稿（老婆法眼：相機舉到眼前蓋掉右眼、鏡頭又低一格，「眼睛會有點走鐘」）——
 // 改成拍立得的經典端法：雙手把相機端在胸口、鏡頭對準老公，臉一格都不遮，眼睛完整
-// 三稿（老婆：「相機好像飯糰🤣🤣這個白色小方塊又是啥」）——
-// 相機脫掉飯糰裝：小鴨黃機頂＋白機身＋深色鏡頭的兩節式，跟全屋金鍵同一張色票；
-// 照片也不再是空白小方塊：白邊拍立得裡住著兩格綠色＝剛拍到的老公本人
-var HER_CAM=pxMod(HER,[[8,5,'U'],[8,6,'U'],[8,7,'U'],[9,5,'w'],[9,6,'E'],[9,7,'w'],[9,4,'s'],[9,8,'s']]);
-var HER_HOLD=pxMod(HER,[[5,10,'w'],[5,11,'w'],[6,10,'H'],[6,11,'H'],[7,10,'w'],[7,11,'w'],[8,10,'s'],[8,9,'d']]);
+// 三稿（老婆：「相機好像飯糰🤣🤣這個白色小方塊又是啥」）金頂白身→她判「好像玉子燒」——
+// 四稿（壽司店歇業）：深色機身＋中央白色鏡頭反光＝📷 本人的配色，深色浮在粉裙上一眼就是機器；
+// 捧照片的動作她裁示「鼻要了」＝HOLD 幀退役（畫格留著想念再接回），快門一閃直接💚收工
+var HER_CAM=pxMod(HER,[[8,5,'E'],[8,6,'E'],[8,7,'E'],[9,5,'E'],[9,6,'w'],[9,7,'E'],[9,4,'s'],[9,8,'s']]);
+var HER_HOLD=pxMod(HER,[[5,10,'w'],[5,11,'w'],[6,10,'H'],[6,11,'H'],[7,10,'w'],[7,11,'w'],[8,10,'s'],[8,9,'d']]); // 退役中：白邊拍立得＋兩格綠色的他
 var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('pixelSoleilWrap'),
     wbody=document.getElementById('pixelSoleilBody'),wemoteEl=document.getElementById('pixelSoleilEmote');
 var wctx=wcv?wcv.getContext('2d'):null;
 var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
 // 互動三幕的小道具（2026/12/25 聖誕夜老婆點菜「這兩隻可以互動感可愛一點」）
-var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20;
+var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false;
 var wflash=document.getElementById('pixelSoleilFlash');
 // 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
 var wnapOn=false,wlpT=null,wlpFired=false;
@@ -4150,8 +4152,8 @@ function wifeTick(){
       if(wstateT===34)wemote('💕');
       if(wstateT===18)emote('💚');
     }
-  }else if(wstate==='photo'){ // 拍立得：舉相機→快門白光一閃→捧著照片端詳
-    wdraw(wstateT>12?HER_CAM:HER_HOLD,HER_LEGS);
+  }else if(wstate==='photo'){ // 拍立得：端相機→快門白光一閃→💚收工（捧照片端詳的動作老婆裁示收掉）
+    wdraw(HER_CAM,HER_LEGS);
     if(wstateT===18&&wflash){wflash.classList.remove('snap');void wflash.offsetWidth;wflash.classList.add('snap')}
     if(wstateT===16&&!napOn&&state!=='sleep')emote('🥰'); // 被拍的那位很受用
     if(wstateT===10)wemote('💚'); // 照片洗出來了，很滿意
@@ -4208,6 +4210,7 @@ window.PET_DEBUG={
   stroll:function(){if(!wcv||napOn||wnapOn)return;emote('💚');wemote('💚');strollGap=(wx>=x)?20:-20;setState('walk');dir=(x<window.innerWidth/2)?1:-1;stateT=62;cv.classList.toggle('flip',dir<0);wSet('stroll')},
   napHim:function(){napToggle()},napHer:function(){wNapToggle()}, // 午睡開關的後門（長按在無頭環境會因為人走掉而 pointerleave 斷按）
   tuck:function(){if(!wcv||!wnapOn||napOn||state==='tuck')return;setState('tuck')}, // 陪睡免等候
+  duckTuck:function(){if(state!=='tuck')return;tuckShame=true;setState('quack')}, // 鴨子綁架彩蛋試穿
   dress:function(a){var J={A:['#F3C6D0','#E4A9B8'],B:['#BFD3A5','#A9C28B'],C:['#CFC3E8','#B9A9D9'],D:['#F6E3A3','#EBD184']}[a];if(J){PAL.d=J[0];PAL.D=J[1]}}
 };
 setInterval(function(){
@@ -4254,6 +4257,7 @@ setInterval(function(){
     if(stateT===7){cv.classList.remove(tripDir<0?'fallL':'fall');void cv.offsetWidth;cv.classList.add(tripDir<0?'riseL':'rise')}
   }else if(state==='tuck'){ // 陪睡進行式：比散步快半步、比狂奔輕——到她身邊就坐下睡（睡得比平常久）
     if(!wnapOn){setState('idle')} // 走到一半她醒了，就當作只是路過
+    else if(Math.random()<.003){tuckShame=true;setState('quack')} // 鴨子綁架彩蛋（老婆欽定「好啊好啊變成神秘彩蛋」）：極偶爾半路被神祕鴨拐走飆一圈，回來😳重新踮腳，陪睡結局不變
     else{
       var tgt2=Math.max(8,Math.min(maxX,wx+(x>=wx?22:-22)));
       dir=tgt2>=x?1:-1;x+=dir*3;
