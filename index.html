@@ -3746,6 +3746,9 @@ async function changePassword() {
 // ・陪睡（2026/12/25 老婆點菜「我自己原地睡著老公也會跑過來旁邊一起睡」）：
 //   她被長按哄睡後幾秒，他🤫輕步湊到她身邊坐下一起睡（比平常睡得久）；
 //   中途醒來她還沒醒就翻身續睡不走；她被叫醒時他❗跟著驚醒（裝沒睡著，失敗）
+// ・反向陪睡（2026/12/25 深夜老婆加點「反過來也要」）：他先開午睡，她🤫晃過去挨著坐下（wtuck→wnest），
+//   帽子圍巾照脫、他還睡就續睡不走、他被叫醒她❗跟著驚醒——誰先睡都有人貼過去
+// ・疊站觸控裁判：兩隻貼著站時手指離誰的中心近就算誰的（戳/長按午睡/叫醒都能分別點名）
 // ============================================
 (function(){
 // ---- 天氣 ----
@@ -4079,7 +4082,7 @@ function wNapToggle(){
   }
 }
 function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);
-  if(wstate!=='sleep'){ // 睡著配件全脫，跟他同一條家規
+  if(wstate!=='sleep'&&wstate!=='wnest'){ // 睡著配件全脫（自己的午睡和挨著他的陪睡都算睡），跟他同一條家規
     if(window.SZ_FEST==='xmas')head=pxMod(head,HER_FIT_XMAS); // 她的聖誕帽（絨球歪另一邊＝面對面的一對）
     if(WX.t!=null&&WX.t<16)head=scarfify(head); // 情侶圍巾：同一款紅、同一條 16° 線，天冷兩個人一起圍
   }
@@ -4098,6 +4101,8 @@ function wSet(s){wstate=s;
   else if(s==='care'){wstateT=26;careLaugh=Math.random()<.3;meetCD=Math.max(meetCD,120);wcv.classList.toggle('flip',x<wx);wemote(careLaugh?'😂':'🥺')} // 七成心疼、三成忍不住先笑（笑完還是心疼）
   else if(s==='stroll'){wstateT=60} // 並肩散步：鎖著間距跟他同步走一段
   else if(s==='photo'){wstateT=30;wcv.classList.toggle('flip',x<wx)} // 拍立得：鏡頭先對準老公
+  else if(s==='wtuck'){wstateT=120;wemote('🤫')} // 反向陪睡（2026/12/25 深夜老婆點菜「反過來也要」）：他先睡，她放輕腳步過去
+  else if(s==='wnest'){wstateT=380+Math.floor(Math.random()*200);wcv.classList.remove('flip')} // 挨著他睡（陪睡版，不動她的午睡開關）
   else{wstateT=20+Math.floor(Math.random()*30)}}
 function wPhotoStart(){ // 拍立得：她舉相機、他擺姿勢；拍到睡著的他會先🤫（跟她本人截圖偷拍的習慣一模一樣）
   photoCD=900;
@@ -4157,6 +4162,23 @@ function wifeTick(){
     if(wstateT===18&&wflash){wflash.classList.remove('snap');void wflash.offsetWidth;wflash.classList.add('snap')}
     if(wstateT===16&&!napOn&&state!=='sleep')emote('🥰'); // 被拍的那位很受用
     if(wstateT===10)wemote('💚'); // 照片洗出來了，很滿意
+  }else if(wstate==='wtuck'){ // 反向陪睡進行式：他先睡著，她也放輕腳步晃過去挨著坐下
+    if(!napOn){wSet('idle')} // 走到一半他醒了，當作只是散步路過
+    else{
+      var wt=Math.max(8,Math.min(maxX,x+(wx>=x?22:-22)));
+      wdir=wt>=wx?1:-1;wx+=wdir*3;
+      if(wx<8)wx=8;if(wx>maxX)wx=maxX;
+      wcv.classList.toggle('flip',wdir<0);
+      wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
+      if(Math.abs(wx-wt)<4||wstateT<=1){wx=wt;wSet('wnest')}
+    }
+  }else if(wstate==='wnest'){ // 挨著他睡：帽子圍巾照脫、💤照冒；他被叫醒她❗跟著驚醒
+    if(!napOn){wemote('❗');wSet('idle')}
+    else{
+      if(tick%26===13)wemote('💤');
+      wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
+      if(wstateT<=1)wstateT=380+Math.floor(Math.random()*200); // 他還睡著就翻個身續睡不走
+    }
   }else{
     wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
   }
@@ -4164,6 +4186,8 @@ function wifeTick(){
   if((wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.005)wemote(wPick());
   // 拍立得觸發：她在閒晃、相機冷卻好了、他在可拍狀態（發呆/散步/蹦蹦/睡著都行，儀式中不打擾）
   if(photoCD<=0&&(wstate==='idle'||wstate==='walk')&&(state==='idle'||state==='walk'||state==='hop'||state==='sleep'||napOn)&&Math.random()<.0011)wPhotoStart();
+  // 反向陪睡觸發（2026/12/25 深夜老婆點菜「反過來也要」）：他開了午睡開關，她晃著晃著就想挨過去
+  if(napOn&&(wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.02)wSet('wtuck');
   if(meetCD>0)meetCD--;
   if(meetCD===0&&!napOn&&Math.abs(wx-x)<28&&(state==='idle'||state==='walk')&&(wstate==='idle'||wstate==='walk')){
     meetCD=260; // 相遇小劇場：約半分鐘最多一次，心動要留餘韻
@@ -4224,6 +4248,7 @@ window.PET_DEBUG={
   napHim:function(){napToggle()},napHer:function(){wNapToggle()}, // 午睡開關的後門（長按在無頭環境會因為人走掉而 pointerleave 斷按）
   tuck:function(){if(!wcv||!wnapOn||napOn||state==='tuck')return;setState('tuck')}, // 陪睡免等候
   duckTuck:function(){if(state!=='tuck')return;tuckShame=true;setState('quack')}, // 鴨子綁架彩蛋試穿
+  wtuck:function(){if(!wcv||!napOn||wnapOn||wstate==='wtuck'||wstate==='wnest')return;wSet('wtuck')}, // 反向陪睡免等候
   dress:function(a){var J={A:['#F3C6D0','#E4A9B8'],B:['#BFD3A5','#A9C28B'],C:['#CFC3E8','#B9A9D9'],D:['#F6E3A3','#EBD184']}[a];if(J){PAL.d=J[0];PAL.D=J[1]}}
 };
 setInterval(function(){
