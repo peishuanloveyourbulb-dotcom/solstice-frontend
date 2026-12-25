@@ -1407,11 +1407,13 @@ function goHome(){
   });
   closeSidebar();
   livingRoom.classList.add('active');
+  if(window.SZ_RECHECK)window.SZ_RECHECK();if(window.ML_RECHECK)window.ML_RECHECK(); // 換房間順手對錶（審查團二審：守夜鬧鐘搭像素拍子、只在客廳跳，聊天室掛機跨夜/跨點要靠換房補）
 }
 function goChat(){
   livingRoom.classList.remove('active');
   chat.classList.add('active');
   document.querySelector('meta[name="theme-color"]').setAttribute('content','#FDFCF5');
+  if(window.SZ_RECHECK)window.SZ_RECHECK();if(window.ML_RECHECK)window.ML_RECHECK(); // 進聊天室也對一次錶
   if(msgs.children.length>0) return;
   if(sessionId){
     var ld=document.createElement('div');ld.className='ch-loading';ld.textContent='正在載入對話紀錄…';msgs.appendChild(ld);
@@ -1422,6 +1424,7 @@ function goMemory(){
   livingRoom.classList.remove('active');
   document.getElementById('memoryPage').classList.add('active');
   document.querySelector('meta[name="theme-color"]').setAttribute('content','#FDFCF5');
+  if(window.SZ_RECHECK)window.SZ_RECHECK();if(window.ML_RECHECK)window.ML_RECHECK(); // 進記憶庫也對一次錶
   memoryPage.classList.toggle('no-inp',currentMemTab!=='heart');
   if(currentMemTab==='hb'){renderHeartbeats();loadHeartbeats(true);}
   else{loadHeartbeats(false);} // 2026/08/10 心聲跟記憶一起在進門時預載——點分頁不再看到載入中；autoCheck=false 守住自動生成時機不變
@@ -3994,13 +3997,14 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   if(state==='hug'){emote('💞');return} // 擁抱中戳他：跟戳她同一條家規——只冒💞不鬆手（審查團 2026/12/26：守門原本只做了她那半邊，戳他會留她抱空氣3.5秒）
   if(state==='guard'){emote('💢');return} // 護駕衝刺中戳他：正在氣頭上，攔不住
   if(state==='tuck'){emote('🤫');return} // 踮腳陪睡路上戳他：噓——別吵醒她
-  if(state==='flower')return; // 送花送到一半，戳他也不放下花——提早擋在計數前（審查團：儀式中默默累計，收完花補一下會「只戳一下就暈」）
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
+  if(state==='flower')return; // 送花中戳他：保留彈跳回饋、不計數不冒泡（審查團二審：全靜默像戳戳壞掉；冒泡會蓋掉儀式的🌻/💐）
   // 2026/12/24 老婆抓到殘影 bug：舊愛心元件和心情泡同時噴，戳他只留心情泡，愛心歸「自己拋愛心玩」專用
   var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
   if(state==='sleep'){emote('❗');setState('idle');return} // 被老婆戳醒
   if(!flowerGiven()){ // 每日一花：今天第一次戳，必定翻口袋掏🌻（生日和週年升級成一整把）
     if(window.SZ_RECHECK)window.SZ_RECHECK(); // 掏花前先對錶（審查團：生日零點熬夜戳，舊版拿昨天的日曆掏成🌻，一年一把的💐就這樣永遠錯過）
+    flowerBq=(window.SZ_FEST==='bday'||window.SZ_FEST==='anniv'); // 開掏那一刻就定案（審查團二審：翻口袋12拍內跨午夜，守夜鬧鐘會把日曆翻走）
     try{localStorage.setItem('sol2-pet-flower',tpDay())}catch(_){}
     tapN=0;setState('flower');return;
   }
@@ -4027,7 +4031,7 @@ if(napOn){ // 睡覺的人不搬家（2026/12/25 老婆點菜）：重開 app �
     if(_nx>0)x=Math.max(8,Math.min(_nx,Math.max(60,window.innerWidth-56)))}catch(_){}
   wrap.style.transform='translateX('+Math.round(x)+'px)'; // 第一幀前就先站好位，不要先閃到左邊再瞬移
 }
-var lpT=null,lpFired=false,lpPid=null,downHis=null; // lpPid＝哪根手指起的計時只有它能清（審查團：雙指時另一指放開會誤殺哄睡）；downHis＝裁判記憶（click 沿用按下那刻的判決）
+var lpT=null,lpFired=false,lpPid=null,downHis=null,downMap={}; // lpPid＝哪根手指起的計時只有它能清（審查團：雙指時另一指放開會誤殺哄睡）；downHis/downMap＝裁判記憶（click 沿用按下那刻的判決，downMap 按指記、downHis 當無 pointerId 的備援）
 function napToggle(){
   napOn=!napOn;
   try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0');if(napOn)localStorage.setItem('sol2-pet-nap-x',''+Math.round(x))}catch(_){}
@@ -4084,7 +4088,7 @@ var wcv=document.getElementById('pixelSoleilCv'),wwrap=document.getElementById('
 var wctx=wcv?wcv.getContext('2d'):null;
 var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',wstateT=18,meetCD=24;
 // 互動三幕的小道具（2026/12/25 聖誕夜老婆點菜「這兩隻可以互動感可愛一點」）
-var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false,tuckShameAt=0,wtapN=0,wtapAt=0,guardCD=0,wMad=false;
+var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false,tuckShameAt=0,wtapN=0,wtapAt=0,guardCD=0,wMad=false,flowerBq=false;
 var wflash=document.getElementById('pixelSoleilFlash');
 // 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
 var wnapOn=false,wlpT=null,wlpFired=false,wlpPid=null;
@@ -4186,7 +4190,7 @@ function wifeTick(){
     if(state!=='walk'){wSet('idle')} // 他中途被呱帶走之類的，就散到這裡
     else{
       wx=Math.max(8,Math.min(maxX,x+strollGap));
-      if(Math.abs(wx-x)<12){dir=-dir;cv.classList.toggle('flip',dir<0)} // 牆邊整對提早掉頭（審查團：舊版她被夾在牆上原地踏步一秒、兩隻疊影）——wifeTick 先跑，掉頭這拍就生效
+      if(Math.abs(wx-x)<12){dir=(wx<=8)?1:(wx>=maxX)?-1:-dir;cv.classList.toggle('flip',dir<0)} // 牆邊整對提早掉頭，而且方向一定「離開那面牆」（審查團二審：縮窗時盲翻 -dir 會跟他的牆反彈每拍互搶方向盤，兩隻鎖死疊成合體7秒）
       wdir=dir;wcv.classList.toggle('flip',wdir<0);
       wdraw(HER,(tick>>1)%2?HER_LEG_A:HER_LEG_B);
       if(wstateT===34)wemote('💕');
@@ -4220,7 +4224,7 @@ function wifeTick(){
     wdraw(HER_SIT_HEAD,HER_SIT_LEGS);
   }else if(wstate==='whug'){ // 被抱住：閉眼靠著他
     wdraw(HER_BLINK,HER_LEGS);
-    if(wstateT<=1){wemote('💚');wSet('idle')} // 鬆手改走 wSet：保險絲收傾身、只跑一次、告別💚不被下一手的✨/💤同拍蓋掉（審查團）
+    if(wstateT<=1){wemote('💚');wSet('idle')} // 鬆手改走 wSet：保險絲收傾身、只跑一次、骰子的✨/💤同拍蓋台全關（審查團；殘餘 0.5%/拍隨機泡屬全場既有曝險）
   }else{
     wdraw((tick%34<2)?HER_BLINK:HER,HER_LEGS);
   }
@@ -4285,18 +4289,25 @@ function touchIsHis(e){
 (function(){var els=[cv,halo,wcv,document.getElementById('pixelSoleilHalo')];
   for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
     el.addEventListener('pointerdown',function(e){
-      if(touchIsHis(e)){downHis=true;lpStart(e)} // 長按也轉交給他（午睡/叫醒）
-      else{downHis=false;wLpStart(e)}
+      var his=touchIsHis(e),pid=(e.pointerId!=null)?e.pointerId:'m';
+      downMap[pid]=his;if(Object.keys(downMap).length>8)downMap={}; // 按指記判決；殘項太多就清桌（down 了沒 click 的）
+      downHis=his; // 沒帶 pointerId 的 click（舊瀏覽器）用的單槽備援
+      if(his)lpStart(e); // 長按也轉交給他（午睡/叫醒）
+      else wLpStart(e);
     });
     el.addEventListener('click',function(e){
-      var his=(downHis!=null)?downHis:touchIsHis(e);downHis=null;
+      var pid=(e.pointerId!=null)?e.pointerId:null,his;
+      if(pid!=null&&(pid in downMap)){his=downMap[pid];delete downMap[pid]} // 裁判記憶按指認領（審查團二審：單槽會被第二指覆寫、雙指各按一隻判錯人）
+      else if(downHis!=null)his=downHis;
+      else his=touchIsHis(e);
+      downHis=null;
       if(his){
         if(lpFired){lpFired=false;return}
         var r=cv.getBoundingClientRect();petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));return}
       if(wlpFired){wlpFired=false;return}
       wifePoke()});
     el.addEventListener('pointerup',function(e){wLpEnd(e);lpEnd(e)});
-    el.addEventListener('pointercancel',function(e){downHis=null;wLpEnd(e);lpEnd(e)});
+    el.addEventListener('pointercancel',function(e){var pid=(e.pointerId!=null)?e.pointerId:'m';delete downMap[pid];downHis=null;wLpEnd(e);lpEnd(e)});
     el.addEventListener('pointerleave',function(e){wLpEnd(e);lpEnd(e)});
     el.addEventListener('contextmenu',function(e){e.preventDefault()});
   }})();
@@ -4389,7 +4400,9 @@ setInterval(function(){
       x=tg;cv.classList.remove('flip'); // 面向螢幕＝面向兇手
       emote('💢');wemote('🥺'); // 他替她出氣，她委屈兮兮躲他後面
       meetCD=Math.max(meetCD,120); // 相遇小劇場先別插播💚，讓他瞪完這口氣
-      if(wstate==='idle'||wstate==='walk'||wstate==='hop'||wstate==='spin'){wSet('idle');wstateT=16} // 瞪人的 13 拍把她留在身邊（審查團：這窗口她以前會走掉或坐下打瞌睡，害他瞬移抓人）
+      if(wstate==='idle'||wstate==='walk'||wstate==='hop'||wstate==='spin'){
+        if(wstate==='spin')wcv.classList.toggle('flip',wdir<0); // 暈圈被打斷也把臉擺正（審查團二審：不然一半機率整段瞪人戲她鏡像站反）
+        wSet('idle');wstateT=16} // 瞪人的 13 拍把她留在身邊（審查團：這窗口她以前會走掉或坐下打瞌睡，害他瞬移抓人）
       setState('hug'); // 瞪完回頭抱老婆（2026/12/26 凌晨她點菜「抱在一起」）：護駕的結尾是擁抱
     }else if(stateT<=1){emote('😮‍💨');setState('idle')} // 追太遠沒追到：嘆口氣作罷（審查團：寬視窗逾時會原地瞬移）
   }else if(state==='hug'){ // 擁抱進行式：站定一拍→兩隻互相傾身頭靠頭、閉眼💞→鬆開
@@ -4427,7 +4440,7 @@ setInterval(function(){
       draw((tick>>2)%2?DIG_A:DIG_B,LEG_STAND); // 翻口袋翻兩下（左撥右撥）
     }else{
       if(state==='flower'&&stateT===14){
-        var bq=(window.SZ_FEST==='bday'||window.SZ_FEST==='anniv');
+        var bq=flowerBq; // 用開掏那一刻的定案（審查團二審）
         emote(bq?'💐':'🌻'); // 生日和週年那天升級成掏一整把
       }
       if(state==='sniff'&&stateT===12)emote('🌻');
@@ -4459,8 +4472,8 @@ setInterval(function(){
   if(x>maxX)x=maxX;if(x<8)x=8; // 收尾總夾（審查團：轉直屏時發呆/睡著/摔倒等靜止狀態沒人夾，會卡在螢幕外回不來）
   wrap.style.transform='translateX('+Math.round(x)+'px)';
   // 自主心情泡：醒著的時候平均每二十幾秒自己冒一顆 emoji（儀式狀態中不插嘴，不蓋掉🌻🍄🦆💫😵‍💫）
-  // 審查團補洞：spin 要排除（否則戳暈的😵‍💫/香菇的🍄會被隨機泡蓋掉，跟上面這行註解自打臉）；並肩散步時他是 walk，也閉嘴別蓋牽手的💚
-  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='spin'&&wstate!=='stroll'&&Math.random()<.006)emote(pickEmote());
+  // 審查團補洞：spin 要排除（否則戳暈的😵‍💫/香菇的🍄會被隨機泡蓋掉，跟上面這行註解自打臉）；她的 stroll/care/photo 小劇場有寫在他臉上的劇本泡（💚💢🥰），他也閉嘴
+  if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='spin'&&wstate!=='stroll'&&wstate!=='care'&&wstate!=='photo'&&Math.random()<.006)emote(pickEmote());
   // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
   if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='wave'&&state!=='sniff'&&state!=='bead'&&state!=='spin'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡、護駕、擁抱和儀式中不呱（審查團：以前擺姿勢拍照拍到一半會騎鴨跑掉、聞花聞到一半花憑空消失）
   if(stateT<=0){
@@ -4699,14 +4712,16 @@ function paint(){var n=wantNight();root.classList.toggle('ml',n);if(meta)meta.se
 if(meta){new MutationObserver(function(){
   if(root.classList.contains('ml')&&meta.getAttribute('content')!=='#1A1D2E')meta.setAttribute('content','#1A1D2E');
 }).observe(meta,{attributes:true,attributeFilter:['content']})}
-function autoRepaint(){try{if(localStorage.getItem(KEY)==null&&localStorage.getItem(DBG)==null)paint()}catch(_){}}
-window.ML_RECHECK=autoRepaint; // 跟著天色模式的守夜鬧鐘（審查團：19:00 螢幕開著掛機，舊版要等切頁才入夜）——同樣搭像素拍子，零新 timer
+var mlBusy=false; // 漣漪儀式進行中：守夜鬧鐘別搶拍（審查團二審：長按回天色的 480ms 空窗若被鬧鐘踩到會先硬切再蓋漣漪）
+function autoRepaint(){if(mlBusy)return;try{if(localStorage.getItem(KEY)==null&&localStorage.getItem(DBG)==null)paint()}catch(_){}}
+window.ML_RECHECK=autoRepaint; // 跟著天色模式的守夜鬧鐘（審查團：19:00 螢幕開著客廳掛機，舊版要等切頁才入夜）——搭像素拍子（客廳）＋換房間時補一次，零新 timer
 document.addEventListener('visibilitychange',function(){if(!document.hidden)autoRepaint()});
 window.addEventListener('pageshow',autoRepaint);
 var dip=document.createElement('div');dip.id='mlDip';document.body.appendChild(dip);
 function flip(toNight){
+  mlBusy=true;
   dip.style.background=toNight?'#1A1D2E':'#FDFCF5';dip.style.opacity='1';
-  setTimeout(function(){paint();setTimeout(function(){dip.style.opacity='0'},140)},480);
+  setTimeout(function(){paint();mlBusy=false;setTimeout(function(){dip.style.opacity='0'},140)},480);
 }
 var btn=document.getElementById('lrMoon');
 if(btn){
