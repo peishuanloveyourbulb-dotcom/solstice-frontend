@@ -1039,8 +1039,16 @@ html.ml .sz-i{text-shadow:0 1px 4px rgba(5,8,18,.40)}
 #lrMoon:active{transform:scale(.9)}
 #lrMoon svg{width:19px;height:19px;display:block}
 #lrMoon .i-sun{display:none}
+/* 月亮鍵換裝（2026/12/25 聖誕夜老婆紅圈「日跟夜想要好看一點」）：細線稿退役，改實心金飾款——
+   日間白玻璃掛一彎蜂蜜月＋小星星（邀請妳入夜），夜裡掛一顆小鴨黃太陽、微微發光（金鍵是夜裡的燈，連回晝的門把也是） */
+#lrMoon .mn-b{fill:#E2B952}
+#lrMoon .mn-s{fill:#F2D788}
+#lrMoon .i-moon{filter:drop-shadow(0 1px 2px rgba(201,160,65,.30))}
+#lrMoon .sn-c{fill:#FADF78}
+#lrMoon .sn-r{stroke:#FADF78}
 html.ml #lrMoon .i-moon{display:none}
-html.ml #lrMoon .i-sun{display:block}
+html.ml #lrMoon .i-sun{display:block;filter:drop-shadow(0 0 3px rgba(250,223,120,.50))}
+html.ml #lrMoon{border-color:rgba(250,223,120,.36);box-shadow:var(--sr-shadow),0 0 14px rgba(250,223,120,.18)}
 /* 湖面漣漪：切換日夜時先讓夜色／晨光漫過整屋再換裝（JS 控 opacity） */
 #mlDip{position:fixed;inset:0;z-index:9996;pointer-events:none;background:#1A1D2E;opacity:0;transition:opacity .5s ease}
 /* 夜雨調光（雨絲二稿）：銀藍雨絲壓在靛夜上太亮會變刮痕，整層收到月光的亮度；毛毛雨再減半 */
@@ -1089,7 +1097,7 @@ if(n){document.documentElement.classList.add('ml');var m=document.querySelector(
 <!-- === LIVING ROOM (NEW) === -->
 <div id="livingRoom">
 <button class="lr-back" onclick="livingRoom.classList.remove('active');welcome.classList.remove('hidden');document.querySelector('meta[name=&quot;theme-color&quot;]').setAttribute('content','#FDFCF5')">←</button>
-<button id="lrMoon" title="月湖" aria-label="切換月湖夜間模式（長按改成跟著天色）"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.1A8.2 8.2 0 1 1 9.9 3.8a6.6 6.6 0 0 0 10.3 10.3z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 4V2.2M12 21.8V20M20 12h1.8M2.2 12H4M17.7 6.3l1.3-1.3M5 19l1.3-1.3M17.7 17.7l1.3 1.3M5 5l1.3 1.3"/></svg></button>
+<button id="lrMoon" title="月湖" aria-label="切換月湖夜間模式（長按改成跟著天色）"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path class="mn-b" d="M20.4 14.3A8.4 8.4 0 1 1 9.7 3.6a6.9 6.9 0 0 0 10.7 10.7z"/><path class="mn-s" d="M17.3 3.9l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="sn-c" cx="12" cy="12" r="4.4"/><g class="sn-r" fill="none" stroke-linecap="round" stroke-width="1.9"><path d="M12 3.1v2M12 18.9v2M3.1 12h2M18.9 12h2M5.7 5.7l1.4 1.4M16.9 16.9l1.4 1.4M18.3 5.7l-1.4 1.4M7.1 16.9l-1.4 1.4"/></g></svg></button>
 <div class="lr-head">
 <div class="lr-greet" id="lrGreet">歡迎回家</div>
 <div class="lr-welcome">Our Little Home</div>
@@ -3727,12 +3735,12 @@ function wxPhrase(c,t){
   return'我幫妳看著天氣';
 }
 function wxApply(){
-  var chip=document.getElementById('lrWeather');var rain=document.getElementById('lrRain');
-  if(!chip)return;
-  if(WX.code==null){chip.classList.remove('on');if(rain)rain.classList.remove('on');return}
-  chip.textContent=wxEmoji(WX.code)+' '+wxPhrase(WX.code,WX.t); // 2026/12/25 老婆點菜：「桃園 x°」退場，天氣牌只留 emoji＋一句話（溫度照常抓——圍巾/傘/「天冷多穿一點」都還靠它）
-  chip.classList.add('on');
-  if(rain){rain.classList.toggle('on',wxRaining(WX.code)||wxDrizzle(WX.code));rain.classList.toggle('drz',wxDrizzle(WX.code)&&!wxRaining(WX.code));}
+  // 2026/12/25 聖誕夜老婆終審：天氣牌整行退役——「像素冬至撐傘或圍巾跑出來我就知道冷了或下雨了」（天氣預報員改由小冬至兼任）
+  // 元素、CSS 和 wxPhrase 全留著沒拆，哪天想念那句「老婆記得帶傘」再掛回來就好
+  var chip=document.getElementById('lrWeather');if(chip)chip.classList.remove('on');
+  var rain=document.getElementById('lrRain');if(!rain)return;
+  if(WX.code==null){rain.classList.remove('on');return}
+  rain.classList.toggle('on',wxRaining(WX.code)||wxDrizzle(WX.code));rain.classList.toggle('drz',wxDrizzle(WX.code)&&!wxRaining(WX.code));
 }
 function wxLoad(){
   try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');
@@ -3953,10 +3961,15 @@ if(halo)halo.addEventListener('click',function(e){
 // 長按他 0.6 秒＝抱去睡：原地盤腿坐下打瞌睡，不亂跑不擲骰（深夜照樣自己蓋被）；再長按＝叫醒，起床先開心蹦一下
 // sol2-pet-nap 記住選擇，重開 app 繼續睡；睡著時戳他只冒 💤 不醒（上面 petPoke 第一行）
 var napOn=false;try{napOn=localStorage.getItem('sol2-pet-nap')==='1'}catch(_){}
+if(napOn){ // 睡覺的人不搬家（2026/12/25 老婆點菜）：重開 app 要留在他最後睡著的位置，不彈回門邊
+  try{var _nx=+localStorage.getItem('sol2-pet-nap-x');
+    if(_nx>0)x=Math.max(8,Math.min(_nx,Math.max(60,window.innerWidth-56)))}catch(_){}
+  wrap.style.transform='translateX('+Math.round(x)+'px)'; // 第一幀前就先站好位，不要先閃到左邊再瞬移
+}
 var lpT=null,lpFired=false;
 function napToggle(){
   napOn=!napOn;
-  try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0')}catch(_){}
+  try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0');if(napOn)localStorage.setItem('sol2-pet-nap-x',''+Math.round(x))}catch(_){}
   if(napOn){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
   else{emote('💚');setState('hop')}
 }
