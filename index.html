@@ -913,6 +913,10 @@ body{padding-top:0}
 @keyframes psFallL{0%{transform:rotate(0deg)}46%{transform:rotate(-93deg)}64%{transform:rotate(-79deg)}82%{transform:rotate(-89deg)}100%{transform:rotate(-86deg)}}
 @keyframes psRise{0%{transform:rotate(86deg)}66%{transform:rotate(-7deg)}100%{transform:rotate(0deg)}}
 @keyframes psRiseL{0%{transform:rotate(-86deg)}66%{transform:rotate(7deg)}100%{transform:rotate(0deg)}}
+/* 金圈常駐（2026/12/25 聖誕夜老婆裁示「可以讓他不要不見嗎」）：
+   輸入框的金色光環本來是 :focus-within 聚焦燈——點進來亮、鍵盤收起就滅，撥 plus 選單開關也會因為失焦而熄。
+   現在把聚焦款直接穿成日常服：聊天室＋記憶庫兩顆輸入框金圈全天亮著，不再跟著游標跑（夜版在月湖段尾）。 */
+.ch-inp,.mem-inp{border-color:rgba(255,255,255,.62);box-shadow:0 0 0 3.5px rgba(242,210,118,.26),0 4px 14px rgba(24,30,16,.09),0 16px 40px rgba(24,30,16,.14),inset 0 1px 0 rgba(255,255,255,.6)}
 /* ══════════════ 小鴨黃素面 結束 ══════════════ */
 
 /* ╔══════════════════════════════════════════════════════════════╗
@@ -1046,6 +1050,8 @@ html.ml .lr-rain.drz{opacity:.16}
 html.ml .ch-bfoot .tts-shell{fill:none;stroke:var(--sr-sage)}
 /* 四軌小開關開著不亮燈（2026/12/25 老婆報案）：夜玻璃 html.ml .think-toggle-track (0,2,1) 連 active 一起蓋掉小鴨黃 (0,2,0)——金鍵是夜裡的燈，開著就要亮 */
 html.ml .think-toggle-track.active{background:var(--duck-face);border-color:var(--duck-line)}
+/* 金圈常駐・夜版（小鴨黃段尾有日版說明）：夜湖輸入框的蜜金光環也全天亮著，撥開關失焦不再熄燈 */
+html.ml .ch-inp,html.ml .mem-inp{border-color:rgba(255,255,255,.14);box-shadow:0 0 0 3.5px rgba(233,194,94,.22),0 4px 14px rgba(5,8,18,.30),0 16px 40px rgba(5,8,18,.40),inset 0 1px 0 rgba(255,255,255,.08)}
 /* ══════════════ 🌙 月湖 結束 ══════════════ */
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
