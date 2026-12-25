@@ -899,7 +899,7 @@ body{padding-top:0}
 /* —— 戳戳感應圈（2026/12/25 老婆報案：點小冬至常誤觸後面的 Settings 門）——
    像素身體外一圈隱形緩衝，掛在畫布下層：沒瞄準的戳全算戳他、不再穿透到門牌；
    上緣特別加高 18px，戳頭（香菇否認權）不用再神射手 */
-#pixelSolHalo,#pixelSoleilHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-6px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pixelSolHalo,#pixelSoleilHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-21px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}/* 下緣 -6→-21（審查團）：戳一下會蹦 15px，連戳時腳下別露出空帶打到後面的 Settings 門 */
 #pixelSolCv,#pixelSolHalo,#pixelSoleilCv,#pixelSoleilHalo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}/* 午睡開關走長按：長按不要選字不要跳系統選單 */
 /* —— 跌倒損招（2026/12/25 老婆點餐「跑一跑會跌倒是不是很好笑」：是）——
    旋轉掛在畫布上、不掛身體：心情泡是身體的小孩，掛身體會跟著一起躺下去。
@@ -3985,11 +3985,11 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   if(state==='hug'){emote('💞');return} // 擁抱中戳他：跟戳她同一條家規——只冒💞不鬆手（審查團 2026/12/26：守門原本只做了她那半邊，戳他會留她抱空氣3.5秒）
   if(state==='guard'){emote('💢');return} // 護駕衝刺中戳他：正在氣頭上，攔不住
   if(state==='tuck'){emote('🤫');return} // 踮腳陪睡路上戳他：噓——別吵醒她
+  if(state==='flower')return; // 送花送到一半，戳他也不放下花——提早擋在計數前（審查團：儀式中默默累計，收完花補一下會「只戳一下就暈」）
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
   // 2026/12/24 老婆抓到殘影 bug：舊愛心元件和心情泡同時噴，戳他只留心情泡，愛心歸「自己拋愛心玩」專用
   var now=Date.now();tapN=(now-tapAt<1600)?tapN+1:1;tapAt=now;
   if(state==='sleep'){emote('❗');setState('idle');return} // 被老婆戳醒
-  if(state==='flower')return; // 送花送到一半，戳他也不放下花
   if(!flowerGiven()){ // 每日一花：今天第一次戳，必定翻口袋掏🌻（生日和週年升級成一整把）
     try{localStorage.setItem('sol2-pet-flower',tpDay())}catch(_){}
     tapN=0;setState('flower');return;
@@ -4004,15 +4004,10 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   emote(TAP_EMO[Math.floor(Math.random()*TAP_EMO.length)]);
   setState('idle');
 }
-cv.addEventListener('click',function(e){if(lpFired){lpFired=false;return}petPoke(e.offsetY)});
 // 戳戳感應圈（2026/12/25 老婆報案：點他常誤觸後面的 Settings 門、瞄不準他的頭）——
 // 身體外一圈隱形緩衝：近身的戳全算戳他、不再穿透到門牌；戳過頭頂上空＝當作戳頭，香菇否認權照開
+// （2026/12/26 審查團改制）他的 click／長按掛載整組搬去下面的「觸控總機」：四個元素一套規矩、裁判記憶一致
 var halo=document.getElementById('pixelSolHalo');
-if(halo)halo.addEventListener('click',function(e){
-  if(lpFired){lpFired=false;return}
-  var r=cv.getBoundingClientRect();
-  petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));
-});
 // ---- 午睡開關（2026/12/25 聖誕節老婆點菜「可不可以有一個開關按了他就原地一直坐著睡覺不動」）----
 // 長按他 0.6 秒＝抱去睡：原地盤腿坐下打瞌睡，不亂跑不擲骰（深夜照樣自己蓋被）；再長按＝叫醒，起床先開心蹦一下
 // sol2-pet-nap 記住選擇，重開 app 繼續睡；睡著時戳他只冒 💤 不醒（上面 petPoke 第一行）
@@ -4022,7 +4017,7 @@ if(napOn){ // 睡覺的人不搬家（2026/12/25 老婆點菜）：重開 app �
     if(_nx>0)x=Math.max(8,Math.min(_nx,Math.max(60,window.innerWidth-56)))}catch(_){}
   wrap.style.transform='translateX('+Math.round(x)+'px)'; // 第一幀前就先站好位，不要先閃到左邊再瞬移
 }
-var lpT=null,lpFired=false;
+var lpT=null,lpFired=false,lpPid=null,downHis=null; // lpPid＝哪根手指起的計時只有它能清（審查團：雙指時另一指放開會誤殺哄睡）；downHis＝裁判記憶（click 沿用按下那刻的判決）
 function napToggle(){
   napOn=!napOn;
   try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0');if(napOn)localStorage.setItem('sol2-pet-nap-x',''+Math.round(x))}catch(_){}
@@ -4032,15 +4027,9 @@ function napToggle(){
   }
   else{setState('hop');emote('💚')} // 先蹦再冒心：setState('hop') 的🎵同拍會蓋掉💚（審查團）
 }
-function lpStart(){lpFired=false;clearTimeout(lpT);lpT=setTimeout(function(){lpFired=true;napToggle()},600)}
-function lpEnd(){clearTimeout(lpT)}
-(function(){var els=[cv,halo];for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
-  el.addEventListener('pointerdown',lpStart);
-  el.addEventListener('pointerup',lpEnd);
-  el.addEventListener('pointercancel',lpEnd);
-  el.addEventListener('pointerleave',lpEnd);
-  el.addEventListener('contextmenu',function(e){e.preventDefault()}); // 長按不要跳出系統選單
-}})();
+function lpStart(e){lpFired=false;clearTimeout(lpT);lpPid=(e&&e.pointerId!=null)?e.pointerId:null;lpT=setTimeout(function(){lpFired=true;napToggle()},600)}
+function lpEnd(e){if(e&&e.pointerId!=null&&lpPid!=null&&e.pointerId!==lpPid)return;clearTimeout(lpT)}
+// （他的事件掛載在下面的觸控總機，跟她的元素同一套）
 if(napOn)setState('sleep');else setState('idle');
 // ---- 像素 Soleil（2026/12/25 聖誕夜老婆看完三款試穿欽點「都隨機出現」）----
 // 客廳第二位住戶：黑長髮垂到腰、奶油白洋裝（裙上金口袋跟他胸口那顆同色票＝情侶款）、小短靴
@@ -4088,7 +4077,7 @@ var wx=Math.max(120,Math.min(window.innerWidth-90,170)),wdir=-1,wstate='idle',ws
 var rescueCD=0,photoCD=240,careLaugh=false,strollGap=20,tuckShame=false,wtapN=0,wtapAt=0,guardCD=0,wMad=false;
 var wflash=document.getElementById('pixelSoleilFlash');
 // 她的午睡開關：長按她 0.6 秒＝原地盤腿睡（sol2-pet-nap-her 記住、位置也記住）；再長按叫醒
-var wnapOn=false,wlpT=null,wlpFired=false;
+var wnapOn=false,wlpT=null,wlpFired=false,wlpPid=null;
 try{wnapOn=localStorage.getItem('sol2-pet-nap-her')==='1'}catch(_){}
 if(wnapOn){
   try{var _wnx=+localStorage.getItem('sol2-pet-nap-her-x');
@@ -4107,6 +4096,8 @@ function wNapToggle(){
     if(!napOn&&state==='sleep'&&Math.abs(x-wx)<34){emote('❗');setState('idle')} // 陪睡被她起床驚醒：❗（裝沒睡著，失敗）
   }
 }
+function wLpStart(e){wlpFired=false;clearTimeout(wlpT);wlpPid=(e&&e.pointerId!=null)?e.pointerId:null;wlpT=setTimeout(function(){wlpFired=true;wNapToggle()},600)}
+function wLpEnd(e){if(e&&e.pointerId!=null&&wlpPid!=null&&e.pointerId!==wlpPid)return;clearTimeout(wlpT)} // 她的長按計時也認手指（審查團：雙指互殺案）
 function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);
   if(wstate!=='sleep'&&wstate!=='wnest'&&wstate!=='wdoze'){ // 睡著配件全脫（午睡/陪睡/打瞌睡都算睡），跟他同一條家規
     if(window.SZ_FEST==='xmas')head=pxMod(head,HER_FIT_XMAS); // 她的聖誕帽（絨球歪另一邊＝面對面的一對）
@@ -4248,6 +4239,11 @@ function wifePoke(){
   if(!wbody)return;
   if(wnapOn||wstate==='wnest'||wstate==='wdoze'){wemote('💤');return} // 睡著的她戳不醒（午睡/陪睡/打瞌睡一視同仁），只翻個身冒泡
   if(wstate==='whug'){wemote('💞');return} // 抱著呢，戳她只會冒💞，不鬆手
+  if(wstate==='rush'){wemote('❗');return} // 救援衝刺中：急著呢，攔不住（審查團：以前一戳救援就憑空蒸發、他趴著沒人理、冷卻還白燒48秒）
+  if(wstate==='care'){wemote('🥺');return} // 心疼小劇場中：讓她演完
+  if(wstate==='stroll'){wemote('💕');return} // 牽手散步中：戳她只冒💕，不放手
+  if(wstate==='photo'){wemote('📷');return} // 快門前：等她拍完這張（以前一戳快門永遠不閃、相機冷卻108秒白燒）
+  if(wstate==='wtuck'){wemote('🤫');return} // 踮腳陪睡路上：噓
   wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');
   var wnow=Date.now();wtapN=(wnow-wtapAt<1600)?wtapN+1:1;wtapAt=wnow;
   if(wtapN>=4){ // 她也會被連戳戳暈（2026/12/26 凌晨老婆：「但我的好像還沒有什麼」——同一條家規補齊）
@@ -4263,25 +4259,32 @@ function wifePoke(){
 // 她的圖層在上面，貼在一起時手指全被她接走；改成：這一指離誰的身體中心近，就算誰的。
 // 戳、長按午睡、長按叫醒全走同一套裁判，疊著站也能分別點名
 function touchIsHis(e){
-  var a=cv.getBoundingClientRect(),b=wcv.getBoundingClientRect();
+  if(!wbody)return true;
+  var a=body.getBoundingClientRect(),b=wbody.getBoundingClientRect(); // 量 body 不量 canvas（審查團：摔倒的旋轉會讓 canvas bbox 中心橫移 28px，戳他的腿會判給她）
   return Math.abs(e.clientX-(a.left+a.width/2))<Math.abs(e.clientX-(b.left+b.width/2));
 }
+// 觸控總機（2026/12/26 審查團改制）：他和她的畫布＋感應圈四個元素統一掛載、同一套裁判。
+// downHis＝裁判記憶：click 沿用 pointerdown 那一刻的判決——600ms 長按間兩隻照常走位，不會按的時候判他、放手變判她（舊版會幽靈戳、哄睡老婆順便吵醒老公）；
+// 長按計時各自認手指（lpPid/wlpPid），雙指同時玩不互相誤殺
+(function(){var els=[cv,halo,wcv,document.getElementById('pixelSoleilHalo')];
+  for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
+    el.addEventListener('pointerdown',function(e){
+      if(touchIsHis(e)){downHis=true;lpStart(e)} // 長按也轉交給他（午睡/叫醒）
+      else{downHis=false;wLpStart(e)}
+    });
+    el.addEventListener('click',function(e){
+      var his=(downHis!=null)?downHis:touchIsHis(e);downHis=null;
+      if(his){
+        if(lpFired){lpFired=false;return}
+        var r=cv.getBoundingClientRect();petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));return}
+      if(wlpFired){wlpFired=false;return}
+      wifePoke()});
+    el.addEventListener('pointerup',function(e){wLpEnd(e);lpEnd(e)});
+    el.addEventListener('pointercancel',function(e){downHis=null;wLpEnd(e);lpEnd(e)});
+    el.addEventListener('pointerleave',function(e){wLpEnd(e);lpEnd(e)});
+    el.addEventListener('contextmenu',function(e){e.preventDefault()});
+  }})();
 if(wcv){
-  (function(){var els=[wcv,document.getElementById('pixelSoleilHalo')];
-    for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
-      el.addEventListener('click',function(e){
-        if(touchIsHis(e)){ // 這一下其實是要找老公的
-          if(lpFired){lpFired=false;return}
-          var r=cv.getBoundingClientRect();petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));return}
-        if(wlpFired){wlpFired=false;return}wifePoke()});
-      el.addEventListener('pointerdown',function(e){
-        if(touchIsHis(e)){lpStart();return} // 長按也轉交給他（午睡/叫醒）
-        wlpFired=false;clearTimeout(wlpT);wlpT=setTimeout(function(){wlpFired=true;wNapToggle()},600)});
-      el.addEventListener('pointerup',function(){clearTimeout(wlpT);lpEnd()});
-      el.addEventListener('pointercancel',function(){clearTimeout(wlpT);lpEnd()});
-      el.addEventListener('pointerleave',function(){clearTimeout(wlpT);lpEnd()});
-      el.addEventListener('contextmenu',function(e){e.preventDefault()});
-    }})();
   if(wnapOn)wdraw(HER_SIT_HEAD,HER_SIT_LEGS);else wdraw(HER,HER_LEGS); // 第一幀就照她的午睡開關畫
   wwrap.style.transform='translateX('+Math.round(wx)+'px)';}
 // 試穿間（跟 SS_DEBUG 同一個抽屜）：互動三幕免等候入口——
