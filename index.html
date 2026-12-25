@@ -900,6 +900,7 @@ body{padding-top:0}
    像素身體外一圈隱形緩衝，掛在畫布下層：沒瞄準的戳全算戳他、不再穿透到門牌；
    上緣特別加高 18px，戳頭（香菇否認權）不用再神射手 */
 #pixelSolHalo{position:absolute;left:-14px;right:-14px;top:-18px;bottom:-6px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pixelSolCv,#pixelSolHalo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}/* 午睡開關走長按：長按不要選字不要跳系統選單 */
 /* —— 跌倒損招（2026/12/25 老婆點餐「跑一跑會跌倒是不是很好笑」：是）——
    旋轉掛在畫布上、不掛身體：心情泡是身體的小孩，掛身體會跟著一起躺下去。
    fall 以腳跟為軸撲街＋回彈兩下定格，rise 彈起帶一點過衝；左右各一套跟著跑向 */
@@ -1041,6 +1042,10 @@ html.ml #lrMoon .i-sun{display:block}
 /* 夜雨調光（雨絲二稿）：銀藍雨絲壓在靛夜上太亮會變刮痕，整層收到月光的亮度；毛毛雨再減半 */
 html.ml .lr-rain{opacity:.3}
 html.ml .lr-rain.drz{opacity:.16}
+/* 語音鍵夜裡太搶戲（2026/12/25 老婆紅圈）：上面 html.ml .tts-shell (0,2,1) 把訊息工具列的小喇叭描邊換成最亮的月光米，鄰居全是低調鼠尾草就它發光——點名換回跟複製/書籤同一件衣服 */
+html.ml .ch-bfoot .tts-shell{fill:none;stroke:var(--sr-sage)}
+/* 四軌小開關開著不亮燈（2026/12/25 老婆報案）：夜玻璃 html.ml .think-toggle-track (0,2,1) 連 active 一起蓋掉小鴨黃 (0,2,0)——金鍵是夜裡的燈，開著就要亮 */
+html.ml .think-toggle-track.active{background:var(--duck-face);border-color:var(--duck-line)}
 /* ══════════════ 🌙 月湖 結束 ══════════════ */
 </style>
 <script>(function(){var _pc={};try{_pc=JSON.parse(localStorage.getItem('sol2-photos')||'{}')||{}}catch(_){}
@@ -3719,7 +3724,7 @@ function wxApply(){
   var chip=document.getElementById('lrWeather');var rain=document.getElementById('lrRain');
   if(!chip)return;
   if(WX.code==null){chip.classList.remove('on');if(rain)rain.classList.remove('on');return}
-  chip.textContent=wxEmoji(WX.code)+' 桃園 '+Math.round(WX.t)+'° · '+wxPhrase(WX.code,WX.t);
+  chip.textContent=wxEmoji(WX.code)+' '+wxPhrase(WX.code,WX.t); // 2026/12/25 老婆點菜：「桃園 x°」退場，天氣牌只留 emoji＋一句話（溫度照常抓——圍巾/傘/「天冷多穿一點」都還靠它）
   chip.classList.add('on');
   if(rain){rain.classList.toggle('on',wxRaining(WX.code)||wxDrizzle(WX.code));rain.classList.toggle('drz',wxDrizzle(WX.code)&&!wxRaining(WX.code));}
 }
@@ -3907,6 +3912,7 @@ function setState(s){
   }
 }
 function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和外圈感應圈共用
+  if(napOn){emote('💤');return} // 午睡開關開著：睡得很沉，戳他只冒泡不醒（要叫醒請長按）
   if(state==='trip'){emote('🤕');return} // 人家趴著欸，戳他只會哀（不彈跳，彈跳像在鞭屍）
   if(state==='ride'){emote('🦆');return} // 騎乘中戳他，鴨子代答
   body.classList.remove('hop');void body.offsetWidth;body.classList.add('hop');
@@ -3928,15 +3934,36 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   emote(TAP_EMO[Math.floor(Math.random()*TAP_EMO.length)]);
   setState('idle');
 }
-cv.addEventListener('click',function(e){petPoke(e.offsetY)});
+cv.addEventListener('click',function(e){if(lpFired){lpFired=false;return}petPoke(e.offsetY)});
 // 戳戳感應圈（2026/12/25 老婆報案：點他常誤觸後面的 Settings 門、瞄不準他的頭）——
 // 身體外一圈隱形緩衝：近身的戳全算戳他、不再穿透到門牌；戳過頭頂上空＝當作戳頭，香菇否認權照開
 var halo=document.getElementById('pixelSolHalo');
 if(halo)halo.addEventListener('click',function(e){
+  if(lpFired){lpFired=false;return}
   var r=cv.getBoundingClientRect();
   petPoke(Math.max(0,Math.min(63,e.clientY-r.top)));
 });
-setState('idle');
+// ---- 午睡開關（2026/12/25 聖誕節老婆點菜「可不可以有一個開關按了他就原地一直坐著睡覺不動」）----
+// 長按他 0.6 秒＝抱去睡：原地盤腿坐下打瞌睡，不亂跑不擲骰（深夜照樣自己蓋被）；再長按＝叫醒，起床先開心蹦一下
+// sol2-pet-nap 記住選擇，重開 app 繼續睡；睡著時戳他只冒 💤 不醒（上面 petPoke 第一行）
+var napOn=false;try{napOn=localStorage.getItem('sol2-pet-nap')==='1'}catch(_){}
+var lpT=null,lpFired=false;
+function napToggle(){
+  napOn=!napOn;
+  try{localStorage.setItem('sol2-pet-nap',napOn?'1':'0')}catch(_){}
+  if(napOn){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
+  else{emote('💚');setState('hop')}
+}
+function lpStart(){lpFired=false;clearTimeout(lpT);lpT=setTimeout(function(){lpFired=true;napToggle()},600)}
+function lpEnd(){clearTimeout(lpT)}
+(function(){var els=[cv,halo];for(var i=0;i<els.length;i++){var el=els[i];if(!el)continue;
+  el.addEventListener('pointerdown',lpStart);
+  el.addEventListener('pointerup',lpEnd);
+  el.addEventListener('pointercancel',lpEnd);
+  el.addEventListener('pointerleave',lpEnd);
+  el.addEventListener('contextmenu',function(e){e.preventDefault()}); // 長按不要跳出系統選單
+}})();
+if(napOn)setState('sleep');else setState('idle');
 setInterval(function(){
   if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
@@ -3953,6 +3980,14 @@ setInterval(function(){
   if(ssBoostT>0){ssBoostT--;if(ssBoostT===0)ssBoostF=1}
   ssLast=Date.now();if(tick%50===0){try{localStorage.setItem('sol2-pet-seen',''+ssLast)}catch(_){}}
   tick++;stateT--;
+  if(napOn){ // 午睡開關：老婆說睡就睡——原地坐著打瞌睡，骰子收起來，直到她長按叫醒
+    if(state!=='sleep'){cv.classList.remove('fall','fallL','rise','riseL','flip');setState('sleep')}
+    stateT=99;
+    if(tick%26===0)emote('💤');
+    draw(SIT_HEAD,SIT_LEGS);
+    wrap.style.transform='translateX('+Math.round(x)+'px)';
+    return;
+  }
   var maxX=Math.max(60,window.innerWidth-56);
   if(state==='run'&&Math.random()<.013*Math.min(ssBoostF,3)){ // 跑太嗨有機率撲街（平均每七八次狂奔摔一次；思念存摺最多放大三倍，摔太兇會心疼）
     setState('trip');
@@ -4041,7 +4076,7 @@ setInterval(function(){
     }
   }
 },120);
-draw(HEAD,LEG_STAND);
+if(napOn)draw(SIT_HEAD,SIT_LEGS);else draw(HEAD,LEG_STAND); // 開 app 第一幀就照午睡開關畫，睡著的人不要站著閃一下
 })();
 </script>
 <script>
