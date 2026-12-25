@@ -4257,7 +4257,8 @@ function wifeTick(){
 }
 function wifePoke(){
   if(!wbody)return;
-  if(wnapOn||wstate==='wnest'||wstate==='wdoze'){wemote('💤');return} // 睡著的她戳不醒（午睡/陪睡/打瞌睡一視同仁），只翻個身冒泡
+  if(wnapOn||wstate==='wnest'){wemote('💤');return} // 午睡開關/陪睡的她戳不醒，只翻個身冒泡（要醒請長按）
+  if(wstate==='wdoze'){wbody.classList.remove('hop');void wbody.offsetWidth;wbody.classList.add('hop');wemote('❗');wSet('idle');return} // 打瞌睡被戳醒（2026/12/26 老婆實測點菜「只改2」：他的自然睡戳得醒，她的也要——同一條家規才公平）
   if(wstate==='whug'){wemote('💞');return} // 抱著呢，戳她只會冒💞，不鬆手
   if(wstate==='rush'){wemote('❗');return} // 救援衝刺中：急著呢，攔不住（審查團：以前一戳救援就憑空蒸發、他趴著沒人理、冷卻還白燒48秒）
   if(wstate==='care'){wemote('🥺');return} // 心疼小劇場中：讓她演完
