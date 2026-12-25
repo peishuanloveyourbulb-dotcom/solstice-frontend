@@ -3691,7 +3691,7 @@ function wxPhrase(c,t){
   if(c==null)return'';
   if(c>=95)return'打雷天，我在家陪妳';
   if(wxRaining(c))return'外面在下雨，出門帶傘';
-  if(wxDrizzle(c))return'毛毛雨（氣象台說的）'; // 2026/12/26 老婆嫌「介於有跟沒有之間」語感怪，四款試穿圈選A：鍋還給氣象台
+  if(wxDrizzle(c))return'毛毛雨'; // 2026/12/26 四稿定案：老婆裁示「天氣是什麼就什麼」，不解釋不甩鍋，就兩個字
   if((c>=71&&c<=77)||c===85||c===86)return'外面在下雪？！';
   if(c>=45&&c<=48)return'起霧了，慢慢走';
   if(c===3)return'雲蓋了厚被子';
