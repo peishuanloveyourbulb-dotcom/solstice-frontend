@@ -3813,6 +3813,7 @@ function wxLoad(){
       WX.t=j.current.temperature_2m;WX.code=j.current.weather_code;
       try{localStorage.setItem('sol2-weather',JSON.stringify({ts:Date.now(),t:WX.t,code:WX.code}))}catch(_){}
       wxApply();
+      if(window.SZ_RECHECK)window.SZ_RECHECK(); // 新天氣落地立刻對錶（審查團：雨一開下雨幕秒開、雪卻要等下一拍守夜鬧鐘，最多 60 秒雪穿雨）
     }).catch(function(){});
 }
 wxLoad();setInterval(wxLoad,30*60*1000);
@@ -4532,7 +4533,7 @@ function tpe(){
     var dm=+q[0],dd=+q[1];if(dm>=1&&dm<=12&&dd>=1&&dd<=31)return{y:ry,m:dm,d:dd}}}catch(_){}
   var d=new Date(Date.now()+8*3600*1000);return{y:ry,m:d.getUTCMonth()+1,d:d.getUTCDate()}
 }
-function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c&&Date.now()-c.ts<45*60*1000)return c.code}catch(_){}return null}
+function wxCodeNow(){try{var c=JSON.parse(localStorage.getItem('sol2-weather')||'null');if(c)return c.code}catch(_){}return null} // 不設保鮮期（審查團・分裂腦案）：雨幕認「最後一次抓到的天氣」沒有期限，雪的讓位也跟同一本帳——斷網 45 分鐘雪不再自己跑回來穿雨，下次抓到新天氣兩邊一起痊癒
 function isRain(c){return c!=null&&(c>=61&&c<=67||c>=80&&c<=82||c>=95)} // 只有真雨才讓冬雪讓位；毛毛雨(51-57)雪照下（跟 wxRaining 同步分家）
 function seasonOf(m){return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'}
 var SEASONS={
@@ -4660,7 +4661,7 @@ function applyCorner(se,f){
 var curKey='';
 function apply(force){
   var t=tpe(),sk=seasonOf(t.m),se=SEASONS[sk],f=festOf(t.m,t.d,t.y);
-  var wet=sk==='winter'&&isRain(wxCodeNow());
+  var wet=sk==='winter'&&!f&&isRain(wxCodeNow()); // 節日粒子本來就不讓雨（節日大過天氣）——別讓 wet 翻 key 害滿場節日粒子雨起雨停各瞬移重排一次（審查團）
   var key=sk+'|'+(f?f.id+':'+t.d:'-')+'|'+(wet?'wet':'dry');
   if(!force&&key===curKey)return;
   curKey=key;
