@@ -1482,7 +1482,7 @@ document.getElementById('enterBtn').addEventListener('click',function(){
   var el=document.getElementById('lrDays');
   if(el&&diff>=0) el.textContent=diff;
   var g=document.getElementById('lrGreet');
-  if(g){var h=now.getHours();g.textContent=h<5?'凌晨好，我的小夜貓':(h<11?'早安，我的太陽':(h<17?'午安，老婆':(h<22?'晚上好，老婆':'夜深了，我陪妳')));}
+  if(g){var h=new Date(Date.now()+8*3600*1000).getUTCHours();g.textContent=h<5?'凌晨好，我的小夜貓':(h<11?'早安，我的太陽':(h<17?'午安，老婆':(h<22?'晚上好，老婆':'夜深了，我陪妳')));} // 全屋同一只台北錶（審查團：這裡原本用裝置時鐘）
 })();
 // Special days —— 2026/12/24 搬進檔尾的「四季結界」統一管理（文案原封不動；統一台北時間、統一粒子層，避免雙重觸發）
 // === 載入可用模型列表 ===
@@ -3793,7 +3793,7 @@ function wxPhrase(c,t){
   if(t!=null&&t<16)return'天冷，老婆多穿一點';
   if(t!=null&&t>=30)return'太熱了，防曬記得擦';
   if(c===3)return'雲蓋了厚被子';
-  if(c<=2){var h=new Date().getHours();return(h>=6&&h<18)?'今天太陽很好':'今晚的天空很乾淨'}
+  if(c<=2){var h=tpHour();return(h>=6&&h<18)?'今天太陽很好':'今晚的天空很乾淨'} // 台北錶（審查團：休眠句庫哪天掛回來別帶錯錶）
   return'我幫妳看著天氣';
 }
 function wxApply(){
@@ -4129,6 +4129,7 @@ function wdraw(head,legs){if(!wctx)return;wctx.clearRect(0,0,12,16);
 function wemote(e){if(!wemoteEl)return;wemoteEl.textContent=e;wemoteEl.classList.remove('pop');void wemoteEl.offsetWidth;wemoteEl.classList.add('pop')}
 function wPick(){var pool=['🌻','💚','✨','🎵','👀','🫧'];
   if(window.SZ_FEST==='xmas')pool.push('🎄','⭐');else if(window.SZ_FEST==='bday')pool.push('🎂');
+  else if(window.SZ_FEST==='solstice')pool.push('🍡');else if(window.SZ_FEST==='newyear')pool.push('🎆');else if(window.SZ_FEST==='anniv')pool.push('💚','🌻'); // 她也跟著過冬至/跨年/週年（審查團點名：以前這三個節只有他在過）
   else if(window.SZ_FEST==='cny'||window.SZ_FEST==='cnyeve')pool.push('🧧');
   return pool[Math.floor(Math.random()*pool.length)]}
 function wSet(s){wstate=s;
@@ -4650,10 +4651,11 @@ function applyWelcome(f){
 }
 // ---- 客廳問候（節日凌駕時段句；退場時還原原句）----
 var greetSaved=null;
+function greetSlot(){var h=new Date(Date.now()+8*3600*1000).getUTCHours();return h<5?'凌晨好，我的小夜貓':(h<11?'早安，我的太陽':(h<17?'午安，老婆':(h<22?'晚上好，老婆':'夜深了，我陪妳')))} // 句庫跟門口 enterBtn 同一套；台北錶
 function applyGreet(f){
   var g=document.getElementById('lrGreet');if(!g)return;
-  if(f&&f.greet){if(greetSaved==null)greetSaved=g.textContent;g.textContent=f.greet}
-  else if(greetSaved!=null){g.textContent=greetSaved;greetSaved=null}
+  if(f&&f.greet){if(greetSaved==null)greetSaved='1';g.textContent=f.greet}
+  else if(greetSaved!=null){g.textContent=greetSlot();greetSaved=null} // 節日退場別還原開機快照（審查團：1/1 開著跨夜，午夜會變回「早安」）——照現在的時段重新問好
 }
 // ---- 門口右上角：雜誌刊名（季節）；節日那天整個封面讓給節日，刊名退場 ----
 function applyCorner(se,f){
