@@ -3998,6 +3998,7 @@ function petPoke(offY){ // 2026/12/25 戳戳邏輯抽成函式：畫布本體和
   if(napOn){emote('💤');return} // 午睡開關開著：睡得很沉，戳他只冒泡不醒（要叫醒請長按）
   if(state==='trip'){emote('🤕');return} // 人家趴著欸，戳他只會哀（不彈跳，彈跳像在鞭屍）
   if(state==='ride'){emote('🦆');return} // 騎乘中戳他，鴨子代答
+  if(state==='quack'){emote('🦆');return} // 呱的 0.84 秒戳他：也是鴨子代答（審查團：以前一戳就把騎鴨頭獎戳掉，綁架版還留一面沒對帳的心虛旗）
   if(state==='hug'){emote('💞');return} // 擁抱中戳他：跟戳她同一條家規——只冒💞不鬆手（審查團 2026/12/26：守門原本只做了她那半邊，戳他會留她抱空氣3.5秒）
   if(state==='guard'){emote('💢');return} // 護駕衝刺中戳他：正在氣頭上，攔不住
   if(state==='tuck'){emote('🤫');return} // 踮腳陪睡路上戳他：噓——別吵醒她
@@ -4106,6 +4107,7 @@ function wNapToggle(){
   wnapOn=!wnapOn;
   try{localStorage.setItem('sol2-pet-nap-her',wnapOn?'1':'0');if(wnapOn)localStorage.setItem('sol2-pet-nap-her-x',''+Math.round(wx))}catch(_){}
   if(wnapOn){
+    if(wstate==='photo')photoCD=90; // 快門舉到一半被抱去睡：這張作廢，相機冷卻退票成 11 秒，別白燒 108 秒（審查團——跟 4267 戳戳守門同一條帳）
     wcv.classList.remove('flip','lnR','lnL'); // 直寫 wstate 繞過 wSet 保險絲，傾身要自己摘（審查團：擁抱中被抱去睡會歪 10 度睡一整場）
     if(state==='hug'){setState('idle')} // 抱到一半她被抱去睡：他也放手，不抱著睡著的糰子
     wstate='sleep';wemote('💤')
@@ -4236,7 +4238,7 @@ function wifeTick(){
   wwrap.style.transform='translateX('+Math.round(wx)+'px)';
   if((wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.005)wemote(wPick());
   // 拍立得觸發：她在閒晃、相機冷卻好了、他在可拍狀態（發呆/散步/蹦蹦/睡著都行，儀式中不打擾）
-  if(photoCD<=0&&(wstate==='idle'||wstate==='walk')&&(state==='idle'||state==='walk'||state==='hop'||state==='sleep'||napOn)&&Math.random()<.0011)wPhotoStart();
+  if(photoCD<=0&&(wstate==='idle'||wstate==='walk')&&(state==='idle'||state==='walk'||state==='hop'||napOn||(state==='sleep'&&stateT>34))&&Math.random()<.0011)wPhotoStart(); // 拍自然睡要看睡眠餘額（photo 全長 30 拍；跟 wtuck 的 stateT>5 同一課）——審查團：以前他睡眠到期中途醒來跑走，她對著空位🥰
   // 反向陪睡觸發（2026/12/25 深夜老婆點菜「反過來也要」）：他開了午睡開關或自己打起瞌睡，她晃著晃著就想挨過去
   if((napOn||(state==='sleep'&&stateT>5))&&(wstate==='idle'||wstate==='walk'||wstate==='hop')&&Math.random()<.02)wSet('wtuck'); // stateT>5：他快睡醒的最後幾拍別起跑（審查團：同拍競態會對著醒來的人冒🤫）
   if(meetCD>0)meetCD--;
@@ -4481,7 +4483,7 @@ setInterval(function(){
   // 審查團補洞：spin 要排除（否則戳暈的😵‍💫/香菇的🍄會被隨機泡蓋掉，跟上面這行註解自打臉）；她的 stroll/care/photo 小劇場有寫在他臉上的劇本泡（💚💢🥰），他也閉嘴
   if(state!=='sleep'&&state!=='flower'&&state!=='sniff'&&state!=='wave'&&state!=='bead'&&state!=='quack'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='spin'&&wstate!=='stroll'&&wstate!=='care'&&wstate!=='photo'&&Math.random()<.006)emote(pickEmote());
   // 神祕呱彩蛋：非常非常偶爾，🦆然後💨。沒有任何理由。親眼撞見算中獎
-  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='wave'&&state!=='sniff'&&state!=='bead'&&state!=='spin'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡、護駕、擁抱和儀式中不呱（審查團：以前擺姿勢拍照拍到一半會騎鴨跑掉、聞花聞到一半花憑空消失）
+  if(state!=='sleep'&&state!=='quack'&&state!=='flower'&&state!=='trip'&&state!=='ride'&&state!=='tuck'&&state!=='guard'&&state!=='hug'&&state!=='wave'&&state!=='sniff'&&state!=='bead'&&state!=='spin'&&wstate!=='photo'&&wstate!=='care'&&wstate!=='rush'&&Math.random()<.00025*ssBoostF)setState('quack'); // 思念存摺：久別重逢的頭三分鐘，呱（和牠帶來的鴨子）明顯容易撞見；陪睡、護駕、擁抱和儀式中不呱（審查團：以前擺姿勢拍照拍到一半會騎鴨跑掉、聞花聞到一半花憑空消失）
   if(stateT<=0){
     if(state==='spin')cv.classList.toggle('flip',dir<0); // 轉完把臉擺正
     if(state==='spin'&&mushAfter){mushAfter=false;emote('💢');setState('idle')} // 甩完💢一顆，嘴硬否認自己是香菇
