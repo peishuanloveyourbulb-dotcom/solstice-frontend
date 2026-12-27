@@ -1069,6 +1069,7 @@ html.ml #lrMoon .i-sun{display:block;filter:drop-shadow(0 0 3px rgba(250,223,120
 html.ml #lrMoon{border-color:rgba(250,223,120,.36);box-shadow:var(--sr-shadow),0 0 14px rgba(250,223,120,.18)}
 /* 湖面漣漪：切換日夜時先讓夜色／晨光漫過整屋再換裝（JS 控 opacity） */
 #mlDip{position:fixed;inset:0;z-index:9996;pointer-events:none;background:#1A1D2E;opacity:0;transition:opacity .5s ease}
+@media (prefers-reduced-motion:reduce){#mlDip{transition:none}}/* 漣漪也讓位：模式照換、不演半秒顯影（審查團——它是過場不是劇情格） */
 /* 夜雨調光（雨絲二稿）：銀藍雨絲壓在靛夜上太亮會變刮痕，整層收到月光的亮度；毛毛雨再減半 */
 html.ml .lr-rain{opacity:.3}
 html.ml .lr-rain.drz{opacity:.16}
@@ -1089,14 +1090,15 @@ var _seen={},_us=[_W,_B,_C,_M,_S,_pc.avatar,_pc.wife];
 for(var _i=0;_i<_us.length;_i++){var _u=_us[_i];if(_u&&!_seen[_u]){_seen[_u]=1;var _l=document.createElement('link');_l.rel='preload';_l.as='image';_l.href=_u;document.head.appendChild(_l)}}
 }catch(_){}})();</script>
 <script>/* 🌙 月湖早點名：第一筆顏料落下前就決定今晚是不是夜——檔尾月湖 IIFE 的前哨，邏輯要跟它一致 */
-(function(){try{
-var n,g=localStorage.getItem('sol2-ml-debug');
+(function(){var n=null;try{
+var g=localStorage.getItem('sol2-ml-debug');
 if(g==='1')n=true;else if(g==='0')n=false;
 else{var v=localStorage.getItem('sol2-moonlake');
-if(v==='1')n=true;else if(v==='0')n=false;
-else{var h=new Date(Date.now()+8*3600*1000).getUTCHours();n=(h>=19||h<7)}}
-if(n){document.documentElement.classList.add('ml');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#1A1D2E')}
-}catch(_){}})();</script>
+if(v==='1')n=true;else if(v==='0')n=false}
+}catch(_){}
+if(n==null){var h=new Date(Date.now()+8*3600*1000).getUTCHours();n=(h>=19||h<7)} /* storage 炸掉（無痕模式）也走台北錶：跟檔尾 IIFE 同一條判定，別日夜各判各的閃一下（審查團） */
+try{if(n){document.documentElement.classList.add('ml');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#1A1D2E')}}catch(_){}
+})();</script>
 </head>
 <body>
 <!-- === WELCOME PAGE === -->
@@ -4722,21 +4724,26 @@ window.ML_RECHECK=autoRepaint; // 跟著天色模式的守夜鬧鐘（審查團�
 document.addEventListener('visibilitychange',function(){if(!document.hidden)autoRepaint()});
 window.addEventListener('pageshow',autoRepaint);
 var dip=document.createElement('div');dip.id='mlDip';document.body.appendChild(dip);
+var mlT1=null,mlT2=null,mlPend=null; // 漣漪班車制（審查團・連點案）：一次只開一班，加開先退舊票——舊版兩班疊開，漣漪蓋不住換裝、底色還會在全不透明時跳色
+function mlNow(){return(mlPend!=null)?mlPend:root.classList.contains('ml')} // 「現在是日是夜」漣漪路上以目的地為準：連點兩下才真的是「切過去又切回來」，不再讀到還沒換裝的舊衣變成單切
 function flip(toNight){
-  mlBusy=true;
+  mlBusy=true;mlPend=toNight;
+  clearTimeout(mlT1);clearTimeout(mlT2);
   dip.style.background=toNight?'#1A1D2E':'#FDFCF5';dip.style.opacity='1';
-  setTimeout(function(){paint();mlBusy=false;setTimeout(function(){dip.style.opacity='0'},140)},480);
+  mlT1=setTimeout(function(){paint();mlBusy=false;mlPend=null;mlT2=setTimeout(function(){dip.style.opacity='0'},140)},480);
 }
+function dbgHeld(){try{var g=localStorage.getItem(DBG);return g==='1'||g==='0'}catch(_){}return false} // 試穿間鑰匙插著時，月亮鍵誠實裝死：不演漣漪、不偷寫 KEY、吐司不說謊（審查團）
 var btn=document.getElementById('lrMoon');
 if(btn){
   var lpT=null,lpFired=false;
   btn.addEventListener('pointerdown',function(){
-    lpFired=false;
+    lpFired=false;clearTimeout(lpT); // 多指按鍵先清舊計時（審查團：殘留的計時器會在手指都離開後才引爆長按）
     lpT=setTimeout(function(){
       lpFired=true;lpT=null;
+      if(dbgHeld()){if(typeof solNoticeAsk==='function')solNoticeAsk('試穿間鑰匙還插著（sol2-ml-debug），拔掉月亮鍵才會動 🌙');return}
       try{localStorage.removeItem(KEY)}catch(_){}
       var n=wantNight();
-      if(n!==root.classList.contains('ml'))flip(n);
+      if(n!==mlNow())flip(n);
       if(typeof solNoticeAsk==='function')solNoticeAsk('月湖改成跟著天色了 🌙 晚上七點自己亮');
     },600);
   });
@@ -4746,7 +4753,8 @@ if(btn){
   btn.addEventListener('pointerleave',cancelLp);
   btn.addEventListener('click',function(){
     if(lpFired)return;
-    var toNight=!root.classList.contains('ml');
+    if(dbgHeld()){if(typeof solNoticeAsk==='function')solNoticeAsk('試穿間鑰匙還插著（sol2-ml-debug），拔掉月亮鍵才會動 🌙');return}
+    var toNight=!mlNow();
     try{localStorage.setItem(KEY,toNight?'1':'0')}catch(_){}
     flip(toNight);
   });
