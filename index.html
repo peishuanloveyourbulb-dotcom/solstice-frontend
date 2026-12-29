@@ -3822,6 +3822,11 @@ wxLoad();setInterval(wxLoad,30*60*1000);
 
 // ---- 像素小冬至 ----
 var cv=document.getElementById('pixelSolCv');if(!cv)return;
+// 衣櫃假期（2026/12/29 老婆點菜「先把像素小人隱藏起來先不要」）：兩隻整組收進衣櫃——
+// 引擎照常掛載但拍子只留守夜鬧鐘（結界/月湖的跨夜對錶不下班）；思念存摺停止蓋章，放出來那天照規矩算久別重逢、見面熱情加倍。
+// 放回來：試穿間 localStorage sol2-pet-show='1' 重開即見；正式回歸刪 PET_HIDE 這兩行即可，全部家當都還在衣櫃裡。
+var PET_HIDE=true;try{if(localStorage.getItem('sol2-pet-show')==='1')PET_HIDE=false}catch(_){}
+if(PET_HIDE){var _pw=document.getElementById('pixelSolWrap'),_pww=document.getElementById('pixelSoleilWrap');if(_pw)_pw.style.display='none';if(_pww)_pww.style.display='none'}
 var ctx=cv.getContext('2d');
 var wrap=document.getElementById('pixelSolWrap'),body=document.getElementById('pixelSolBody');
 var heart=document.getElementById('pixelSolHeart');
@@ -4345,6 +4350,7 @@ setInterval(function(){
   if(document.hidden){ssInRoom=false;return} // 體質包・鎖屏停擺：螢幕關著/app 在背景就整拍跳過，不畫格不擲骰不蓋章；ssInRoom 一起放掉，鎖屏一小時回來也算久別重逢，思念存摺照常翻
   var room=document.getElementById('livingRoom');
   if(!room||!room.classList.contains('active')){ssInRoom=false;return} // 不在客廳就不耗電
+  if(PET_HIDE){tick++;if(tick%500===250){if(window.SZ_RECHECK)window.SZ_RECHECK();if(window.ML_RECHECK)window.ML_RECHECK()}return} // 衣櫃假期：小人不上班，守夜鬧鐘照打卡（客廳掛機的跨夜/19:00入夜全靠這一拍）
   if(!ssInRoom){ // 回到客廳的第一下心跳：翻思念存摺
     ssInRoom=true;
     var ssAway=(Date.now()-ssLast)/60000;
@@ -4531,6 +4537,7 @@ try{if(localStorage.getItem('sol2-season-off')==='1')return}catch(_){}
 var lr=document.getElementById('livingRoom'),wc=document.getElementById('welcome');
 if(!lr&&!wc)return;
 var RM=false;try{RM=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){}
+var SWEEP_OFF=true; // 開門柔光整組收起（2026/12/29 老婆點菜；拍立得顯影 veil 照舊）——想念再改回 false，金色判定都還在
 function tpe(){
   var ry=new Date(Date.now()+8*3600*1000).getUTCFullYear();
   try{var dbg=localStorage.getItem('sol2-sz-debug');if(dbg){var q=dbg.split('-');
@@ -4581,7 +4588,7 @@ if(wc){wc.classList.add('sz-on');layerWc=mkLayer(wc,1);corner=document.createEle
 // 2026/12/24 老婆點名：金光一個門只剪一次綵。播到一半房間被藏（跑去聊天室）＝animationcancel，
 // 一樣當場自焚，返回客廳才不會又從頭閃一次。
 function sweep(parent,delay,gold){
-  if(!parent||RM)return;
+  if(SWEEP_OFF||!parent||RM)return; // 2026/12/29 老婆點菜「進去時閃過去的金光先不要」
   var s=document.createElement('div');s.className='sz-sweep'+(gold?' sz-gold':'');
   s.style.setProperty('--szsd',delay);
   var bye=function(){s.remove()};
